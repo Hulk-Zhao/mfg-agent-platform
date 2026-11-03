@@ -402,6 +402,9 @@
     if (readPref(ONBOARD_KEY) === "1") return;
     var panelHost = document.querySelector(".login-panel");
     if (!panelHost || document.getElementById("am-onboard")) return;
+    /* 登录第一阶段（账号 + 密码 + 验证码）不展示字号引导：
+       引导卡只在选岗页出现，避免挤压登录表单、破坏全屏沉浸式排版。 */
+    if (panelHost.classList.contains("auth-stage")) return;
     var foot = panelHost.querySelector(".login-panel-foot");
 
     var box = document.createElement("div");

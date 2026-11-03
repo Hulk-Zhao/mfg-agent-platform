@@ -6,7 +6,7 @@
 
 1. **图形验证码**（一次性，5 分钟 TTL）：``GET /api/v2/auth/captcha`` 签发 →
    登录必须携带正确的 ``captcha_id + captcha_code``；
-2. **账号口令**：默认 admin/admin（``MFG_ADMIN_USER`` / ``MFG_ADMIN_PASS`` 覆盖）；
+2. **账号口令**：默认 admin/123（``MFG_ADMIN_USER`` / ``MFG_ADMIN_PASS`` 覆盖）；
 3. **签发限速**：每 IP 每分钟 30 张，超限 429。
 
 守三件事：
@@ -14,11 +14,11 @@
    正确凭证成功签发令牌；
 2. 守卫关闭时（tests/conftest.py 统一注入 ``MFG_LOGIN_GUARD=0``）：行为与
    既有免密演示完全一致——2100+ 存量用例的基线不被本特性污染；
-3. 前端登录页真实接线：凭证区（预填 admin/admin）+ 验证码图 + captcha() API。
+3. 前端登录页真实接线：「登录（账号固定 admin + 密码手动输入 + 验证码）→
+   选择岗位身份」两阶段 + captcha() API。
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
@@ -69,7 +69,7 @@ def _login(client: TestClient, **overrides) -> object:
     cap = _captcha(client)
     from mfg_agents.v2.services import captcha as cap_mod
     answer = next(iter(cap_mod._STORE.values()))[0]
-    payload = {"roles": ["qa"], "username": "admin", "password": "admin",
+    payload = {"roles": ["qa"], "username": "admin", "password": "123",
                "captcha_id": cap["captcha_id"], "captcha_code": answer,
                **overrides}
     return client.post("/api/v2/auth/login", json=payload)
@@ -139,7 +139,7 @@ def test_guard_on_valid_credentials_issue_token(client, guard_on):
 
 def test_guard_on_custom_admin_pass(monkeypatch, client, guard_on):
     monkeypatch.setenv("MFG_ADMIN_PASS", "s3cret!")
-    assert _login(client, password="admin").status_code == 400
+    assert _login(client, password="123").status_code == 400
     assert _login(client, password="s3cret!").status_code == 200
 
 
@@ -151,7 +151,7 @@ def test_guard_on_captcha_consumed_even_when_password_wrong(client, guard_on):
     body = {"roles": ["qa"], "username": "admin", "password": "bad",
             "captcha_id": cap["captcha_id"], "captcha_code": answer}
     assert client.post("/api/v2/auth/login", json=body).status_code == 400
-    body["password"] = "admin"
+    body["password"] = "123"
     resp = client.post("/api/v2/auth/login", json=body)
     assert resp.status_code == 400
     assert "失效" in resp.json()["detail"]
@@ -211,19 +211,29 @@ def test_captcha_rejects_unknown_session():
 
 
 def test_frontend_captcha_wiring():
-    """登录页凭证区 + 验证码交互 + API 方法真实存在（防接线回归）。"""
+    """登录页两阶段接线：账号固定 admin（只读）+ 密码手输 + 验证码 → 岗位选择。"""
     app_js = (UI / "app.js").read_text(encoding="utf-8")
     css = (UI / "app.css").read_text(encoding="utf-8")
-    # 凭证区：账号/密码预填 admin + 验证码输入与图片
+    # 登录阶段：账号只读展示（不是输入框）、密码不预填、验证码行独立
     assert 'id="login-cred"' in app_js
-    assert 'id="login-user"' in app_js and 'value="admin"' in app_js
+    assert 'id="login-user"' in app_js and ">admin</div>" in app_js
+    assert 'value="admin"' not in app_js          # 密码不再预填
     assert 'id="login-pass"' in app_js
+    assert 'id="login-captcha-row"' in app_js
     assert 'id="login-captcha-input"' in app_js and 'id="login-captcha-img"' in app_js
-    # 交互：点图刷新、回车提交、守卫拒绝(400/429)回登录页
-    assert "fetchCaptcha" in app_js and "collectCreds" in app_js
-    assert re.search(r"login-captcha-img\"\);?\s*\n?\s*if", app_js) or \
-        "capImg.addEventListener" in app_js
+    # 先登录后选岗：登录提交成功后才渲染岗位阶段；暂不支持注册
+    assert 'id="login-submit"' in app_js
+    assert 'renderLogin({ stage: "role" })' in app_js
+    assert 'stage === "role"' in app_js
+    assert "暂不支持注册" in app_js
+    # 只有退出登录才回账号密码阶段；应用内换岗直达选岗并沿用当前令牌
+    assert 'state.creds.probeToken = state.token || "";' in app_js
+    # 交互：点图刷新、回车提交、守卫拒绝(400/429)留在登录页换新码
+    assert "fetchCaptcha" in app_js and "submitLogin" in app_js
+    assert "capImg.addEventListener" in app_js
     assert "captcha_code" in app_js and "captcha_id" in app_js
     # API 层与 CSS
     assert "captcha()" in app_js
     assert ".login-cred" in css and ".cred-captcha-img" in css
+    assert ".login-auth" in css and ".cred-static" in css
+    assert ".login-cred .cred-row[hidden]" in css

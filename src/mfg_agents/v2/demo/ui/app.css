@@ -1899,7 +1899,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* ============================================================
-   登录页（演示版免密码 · 选择岗位身份）
+   登录页（账号固定 admin + 密码/验证码 → 选择岗位身份）
    ============================================================ */
 
 .login-root {
@@ -2027,6 +2027,80 @@ a:hover { text-decoration: underline; }
   transition: border-color .15s ease, opacity .15s ease;
 }
 .login-cred .cred-captcha-img:hover { border-color: var(--primary); opacity: .92; }
+/* 守卫关闭 / 后端离线时不展示验证码行（密码仍必须手动输入） */
+.login-cred .cred-row[hidden] { display: none; }
+
+/* ---------- 登录第一阶段：全屏沉浸式（无悬浮卡片 / 窗口边框） ---------- */
+
+.login-panel.auth-stage {
+  justify-content: center;
+  padding: 44px 56px;
+  position: relative;
+}
+/* 表单背后的柔和光晕：内容与整屏背景连成一体，而不是浮在一块卡片上 */
+.login-panel.auth-stage::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(520px 380px at 22% 42%, rgba(var(--primary-rgb), .16), transparent 70%),
+    radial-gradient(420px 320px at 82% 78%, rgba(130, 80, 223, .08), transparent 70%);
+  pointer-events: none;
+}
+.login-panel.auth-stage > * { position: relative; z-index: 1; }
+
+.login-auth {
+  width: 100%; max-width: 400px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 28px;
+}
+.login-auth-eyebrow {
+  font-size: calc(11.5px * var(--font-scale)); font-weight: 600;
+  letter-spacing: 2.4px; color: var(--primary);
+  margin-bottom: 12px;
+}
+.login-auth .login-panel-head h2 {
+  font-size: calc(30px * var(--font-scale)); font-weight: 680; letter-spacing: .4px;
+}
+.login-auth .login-panel-head p { margin-top: 10px; max-width: none; }
+/* 去掉凭证区的边框 / 底色 / 阴影：字段直接落在整屏背景上 */
+.login-auth .login-cred {
+  margin: 0; padding: 0; gap: 15px;
+  border: none; border-radius: 0; background: none; box-shadow: none;
+}
+.login-auth .login-cred .cred-row { gap: 12px; }
+.login-auth .login-cred .cred-label { width: 46px; }
+.login-auth .cred-input,
+.login-auth .cred-static,
+.login-auth .cred-captcha-img { height: 42px; border-radius: 10px; }
+.login-auth .cred-input {
+  padding: 0 14px;
+  background: rgba(255, 255, 255, .045);
+}
+html[data-theme="light"] .login-auth .cred-input { background: #FFFFFF; }
+/* 账号只读展示（固定 admin，不可编辑：暂不支持注册 / 改账号） */
+.login-cred .cred-static {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center;
+  padding: 0 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--text);
+  font-size: calc(13.5px * var(--font-scale));
+  letter-spacing: .5px; font-weight: 600;
+}
+html[data-theme="light"] .login-cred .cred-static { background: #F6F9FD; }
+.login-auth .cred-captcha-img { min-width: 124px; }
+.login-auth-foot { display: flex; flex-direction: column; gap: 13px; }
+.login-enter-block {
+  width: 100%; justify-content: center;
+  padding: 13px 22px;
+  font-size: calc(14.5px * var(--font-scale));
+  border-radius: 10px;
+}
+.login-auth-hint {
+  text-align: center;
+  font-size: calc(12px * var(--font-scale)); color: var(--text-3); line-height: 1.6;
+}
 
 .role-grid {
   margin: 18px 0 16px;
@@ -2152,6 +2226,8 @@ a:hover { text-decoration: underline; }
   .login-shell { grid-template-columns: 1fr; }
   .login-brand { display: none; }
   .login-panel { padding: 28px 22px 22px; }
+  .login-panel.auth-stage { padding: 28px 22px 30px; }
+  .login-auth { max-width: 420px; margin: 0 auto; }
   .role-grid { max-height: 62vh; }
 }
 

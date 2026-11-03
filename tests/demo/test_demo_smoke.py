@@ -13,8 +13,8 @@
   装载层降级时这些文本不出现，故锚点同时兼作「真数据已到位」的证据。
 - **徽标**：``.demo-flag`` 必须在位，且不得出现 ``[data-sk-badge-guard]`` 拒绝面板
   （T12 框架级守护：漏挂徽标即拒渲染）。
-- 登录一律走 UI 点击（``[data-role]`` → ``#login-enter`` → ``.nav-item``），
-  不 eval ``setRole()``（计划 §0 规则 7）。
+- 登录一律走 UI 点击（``#login-pass`` → ``#login-submit`` → ``[data-role]`` →
+  ``#login-enter`` → ``.nav-item``），不 eval ``setRole()``（计划 §0 规则 7）。
 """
 from __future__ import annotations
 
@@ -161,6 +161,11 @@ def browser():
 
 def _login(page, base: str, visitor: str) -> None:
     page.goto(base + "/demo-ui/", wait_until="load")
+    # 第一阶段：账号固定 admin，密码手动输入（临时实例继承 MFG_LOGIN_GUARD=0，免验证码）
+    page.wait_for_selector("#login-root:not([hidden]) #login-pass", timeout=20000)
+    page.fill("#login-pass", "123")
+    page.click("#login-submit")
+    # 第二阶段：登录通过后选择岗位身份
     page.wait_for_selector("#login-root:not([hidden]) [data-role]", timeout=20000)
     page.click(f'[data-role="{visitor}"]')
     page.click("#login-enter")

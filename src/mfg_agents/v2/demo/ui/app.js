@@ -180,12 +180,13 @@
     screen: "dashboard",
     role: "gm",
     token: "",       // 岗位访问令牌（F2）：HITL 写接口凭它鉴权；演示模式为空
-    creds: {         // 登录守卫凭证（公网防刷）：登录页收集，loginAs 携带
+    creds: {         // 登录守卫凭证（公网防刷）：登录阶段收集，loginAs 携带
       guard: null,   // null=未探测；true=服务端守卫开启（需账号/密码/验证码）
-      username: "admin",
-      password: "admin",
+      username: "admin",   // 账号固定 admin（登录页只读展示，不支持自助注册）
+      password: "",        // 密码必须手动输入（不预填）
       captchaId: "",   // 已签发验证码会话 id（一次性，登录成功/失败即作废）
       captchaCode: "", // 用户输入的验证码（提交后清空）
+      probeToken: "",  // 登录阶段凭证校验通过后的令牌：选岗时透传免验证码
     },
     backend: { online: false, base: "", checking: true, health: null },
     perms: null,     // 治理权限目录快照（/api/v2/governance/permissions）
@@ -324,11 +325,18 @@
     return html;
   }
 
-  function renderLogin() {
+  /**
+   * 登录页两阶段渲染（2026-10-24 改版）：
+   * - ``auth``（默认）：账号固定 admin（只读展示，暂不支持注册）+ 密码手动输入 + 验证码；
+   * - ``role``：凭证校验通过后再选择岗位身份。
+   * 「先登录、再选岗」确保未通过凭证校验时不会暴露岗位清单与数据视图入口。
+   */
+  function renderLogin(opts) {
     const root = document.getElementById("login-root");
     if (!root) return;
     const roles = window.DEMO.ROLES;
     let selected = roles.some((r) => r.id === state.role) ? state.role : "";
+    const roleStage = !!(opts && opts.stage === "role");
 
     root.innerHTML = `
       <div class="login-shell">
@@ -355,31 +363,15 @@
             <div class="login-stat"><b>43</b><span>平台工具</span></div>
             <div class="login-stat"><b>2100+</b><span>自动化测试</span></div>
           </div>
-          <div class="login-brand-foot">演示环境 · 选择岗位身份进入对应数据视图</div>
+          <div class="login-brand-foot">${roleStage
+            ? "已登录 · 选择岗位身份进入对应数据视图"
+            : "演示环境 · 登录后选择岗位身份进入对应数据视图"}</div>
         </section>
-        <section class="login-panel">
+        <section class="login-panel${roleStage ? "" : " auth-stage"}">
+          ${roleStage ? `
           <div class="login-panel-head">
             <h2>选择岗位身份</h2>
-            <p>角色定义直接可见：决定数据权限、默认视图与可审批事项。输入访问凭证并选择岗位，进入后可随时切换。</p>
-          </div>
-          <div class="login-cred" id="login-cred" ${state.creds.guard ? "" : "hidden"}>
-            <div class="cred-row">
-              <label class="cred-label" for="login-user">账号</label>
-              <input class="cred-input" id="login-user" type="text" value="admin"
-                autocomplete="username" spellcheck="false"/>
-            </div>
-            <div class="cred-row">
-              <label class="cred-label" for="login-pass">密码</label>
-              <input class="cred-input" id="login-pass" type="password" value="admin"
-                autocomplete="current-password"/>
-            </div>
-            <div class="cred-row">
-              <label class="cred-label" for="login-captcha-input">验证码</label>
-              <input class="cred-input" id="login-captcha-input" type="text" maxlength="4"
-                placeholder="输入右侧字符" autocomplete="off" spellcheck="false"/>
-              <img class="cred-captcha-img" id="login-captcha-img" alt="验证码"
-                title="看不清？点击刷新"/>
-            </div>
+            <p>角色定义直接可见：决定数据权限、默认视图与可审批事项。选择岗位后进入，进入后可随时切换。</p>
           </div>
           <div class="role-grid">${roleGroupsHtml(roles, selected)}</div>
           <div class="login-panel-foot">
@@ -389,11 +381,60 @@
             <button class="login-enter" id="login-enter" type="button" ${selected ? "" : "disabled"}>
               进入系统 ${icon("arrow", 15)}
             </button>
-          </div>
+          </div>` : `
+          <div class="login-auth">
+            <div class="login-panel-head">
+              <div class="login-auth-eyebrow">智造协同平台 · 统一登录</div>
+              <h2>登录系统</h2>
+              <p>演示环境统一账号登录，暂不支持自助注册。登录通过后再选择岗位身份，进入对应数据视图。</p>
+            </div>
+            <div class="login-cred" id="login-cred">
+              <div class="cred-row">
+                <label class="cred-label">账号</label>
+                <div class="cred-static" id="login-user">admin</div>
+              </div>
+              <div class="cred-row">
+                <label class="cred-label" for="login-pass">密码</label>
+                <input class="cred-input" id="login-pass" type="password" placeholder="请输入密码"
+                  autocomplete="current-password"/>
+              </div>
+              <div class="cred-row" id="login-captcha-row">
+                <label class="cred-label" for="login-captcha-input">验证码</label>
+                <input class="cred-input" id="login-captcha-input" type="text" maxlength="4"
+                  placeholder="输入右侧字符" autocomplete="off" spellcheck="false"/>
+                <img class="cred-captcha-img" id="login-captcha-img" alt="验证码"
+                  title="看不清？点击刷新"/>
+              </div>
+            </div>
+            <div class="login-auth-foot">
+              <button class="login-enter login-enter-block" id="login-submit" type="button">
+                登录 ${icon("arrow", 15)}
+              </button>
+              <div class="login-auth-hint">暂不支持注册 · 密码需手动输入</div>
+            </div>
+          </div>`}
         </section>
       </div>`;
 
     root.hidden = false;
+
+    if (!roleStage) {
+      // 登录阶段：验证码点图换一张；密码/验证码回车 = 提交
+      const capImg = root.querySelector("#login-captcha-img");
+      if (capImg) capImg.addEventListener("click", () => fetchCaptcha());
+      const submit = root.querySelector("#login-submit");
+      if (submit) submit.addEventListener("click", () => { submitLogin(); });
+      ["#login-pass", "#login-captcha-input"].forEach((sel) => {
+        const input = root.querySelector(sel);
+        if (input) input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submitLogin();
+        });
+      });
+      fetchCaptcha();   // 探测守卫状态 + 签发验证码（失败静默降级为免密样式）
+      return;
+    }
+
+    // 岗位选择阶段：卡片选中 + 进入系统
     const cards = root.querySelectorAll(".role-card");
     const btn = root.querySelector("#login-enter");
     const selLabel = root.querySelector("#login-selected");
@@ -413,67 +454,134 @@
       card.addEventListener("dblclick", () => { if (selected) enterApp(selected); });
     });
     if (btn) btn.addEventListener("click", () => { if (selected) enterApp(selected); });
-    // 验证码交互：点图换一张；验证码框回车 = 快捷进入（已选岗位时）
-    const capImg = root.querySelector("#login-captcha-img");
-    if (capImg) capImg.addEventListener("click", () => fetchCaptcha());
-    const capInput = root.querySelector("#login-captcha-input");
-    if (capInput) capInput.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      if (selected) { enterApp(selected); return; }
-      toast("请先选择岗位身份，再进入系统", "warn", 2600);
-      const firstCard = root.querySelector(".role-card");
-      if (firstCard) firstCard.scrollIntoView({ block: "nearest" });
-    });
-    fetchCaptcha();   // 探测守卫状态 + 签发验证码（失败静默降级为免密样式）
   }
 
   /**
    * 拉取登录验证码并探测守卫状态。``GET /api/v2/auth/captcha`` 的 ``guard``
-   * 字段决定登录页是否展示凭证区：
-   * - 守卫开（公网部署默认）→ 展示账号/密码/验证码，登录需三样齐全；
-   * - 守卫关 / 后端离线（演示模式）→ 隐藏凭证区，保持免密演示体验。
-   * 失败一律静默降级（不阻塞登录页渲染）。
+   * 字段决定登录页是否**要求**验证码：
+   * - 守卫开（公网部署默认）→ 展示验证码行，登录需密码 + 验证码齐全；
+   * - 守卫关（显式关闭）→ 隐藏验证码行，密码仍须手动输入。
+   * 拉取失败（隧道抖动 / 后端重启）按 0.7s、1.6s 退避重试；仍失败时把
+   * ``guard`` 置为 **null（未知）** 并在验证码位显示「点击重试」——绝不因为
+   * 一次网络失败就降级成免验证码登录（那等于绕过登录守卫）。
    */
+  const CAPTCHA_RETRY_MS = [700, 1600];
+  const CAPTCHA_FALLBACK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="42">'
+    + '<rect width="120" height="42" fill="#F4F7FC"/>'
+    + '<text x="60" y="27" text-anchor="middle" font-size="13" fill="#B3413C" '
+    + 'font-family="system-ui, sans-serif">点击重试</text></svg>';
+
   async function fetchCaptcha() {
-    const wrap = document.getElementById("login-cred");
+    const row = document.getElementById("login-captcha-row");
     const img = document.getElementById("login-captcha-img");
-    try {
-      const data = await api.captcha();
-      state.creds.guard = !!data.guard;
-      state.creds.captchaId = String(data.captcha_id || "");
-      if (wrap) wrap.hidden = !state.creds.guard;
-      if (img && data.svg) {
-        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data.svg);
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const data = await api.captcha();
+        state.creds.guard = !!data.guard;
+        state.creds.captchaId = String(data.captcha_id || "");
+        if (row) row.hidden = !state.creds.guard;
+        if (img) {
+          img.hidden = false;
+          img.alt = "验证码";
+          img.title = "看不清？点击刷新";
+          if (data.svg) img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data.svg);
+        }
+        return true;
+      } catch (err) {
+        if (attempt < CAPTCHA_RETRY_MS.length) {
+          if (row) row.hidden = false;   // 重试期间保留验证码位，不要整块消失
+          if (img) { img.title = "验证码加载中…"; img.alt = "验证码加载中"; }
+          await new Promise((resolve) => setTimeout(resolve, CAPTCHA_RETRY_MS[attempt]));
+          continue;
+        }
+        state.creds.guard = null;        // 未知 → 不可当作「免验证码」
+        state.creds.captchaId = "";
+        if (row) row.hidden = false;
+        if (img) {
+          img.alt = "验证码加载失败，点击重试";
+          img.title = "验证码加载失败，点击重试";
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(CAPTCHA_FALLBACK_SVG);
+        }
+        return false;
       }
-    } catch (err) {
-      // 429（刷新过频）也走这里：隐藏凭证区不让用户白等，下一次 renderLogin 再试
-      state.creds.guard = false;
-      state.creds.captchaId = "";
-      if (wrap) wrap.hidden = true;
     }
   }
 
-  /** 守卫开启时从登录页收集凭证；验证码为空则提示并刷新，返回 false 中止进入。 */
-  function collectCreds() {
-    if (state.creds.guard !== true) return true;   // 守卫关/未探测：免密直进
+  /**
+   * 登录阶段提交：账号固定 admin，密码与验证码必须手动输入。
+   *
+   * 守卫开启时先用任意合法岗位向 ``/api/v2/auth/login`` 预校验凭证（换取一张
+   * 初始令牌），通过后才进入岗位选择；选岗时把该令牌透传给 ``loginAs``，后端凭
+   * 有效令牌豁免验证码（否则一次性验证码已被消费，选岗会被二次要求验证码）。
+   * 守卫关闭 / 后端离线时不做服务端校验，直接进入岗位选择。
+   */
+  async function submitLogin() {
+    const passInput = document.getElementById("login-pass");
+    const password = passInput ? passInput.value : "";
+    if (!password.trim()) {
+      toast("请输入密码", "warn", 2600);
+      if (passInput) passInput.focus();
+      return;
+    }
+    state.creds.username = "admin";
+    state.creds.password = password;
+
+    // 守卫状态未知（验证码服务暂时拿不到）→ 不能放行进岗位选择，
+    // 否则一次网络抖动就等于绕过了登录校验。
+    if (state.creds.guard === null) {
+      toast("登录服务暂不可用：验证码未加载成功，请稍后重试", "bad", 4200);
+      fetchCaptcha();
+      return;
+    }
+
+    if (state.creds.guard !== true) {
+      // 守卫被服务端显式关闭（本地/测试基线）：不向服务端校验凭证
+      state.creds.probeToken = "";
+      renderLogin({ stage: "role" });
+      return;
+    }
+
     const capInput = document.getElementById("login-captcha-input");
     const code = capInput ? capInput.value.trim() : "";
     if (!code) {
       toast("请先输入验证码", "warn", 2600);
       fetchCaptcha();
-      return false;
+      return;
     }
-    const userInput = document.getElementById("login-user");
-    const passInput = document.getElementById("login-pass");
-    state.creds.username = userInput ? userInput.value.trim() : "admin";
-    state.creds.password = passInput ? passInput.value : "admin";
     state.creds.captchaCode = code;
-    return true;
+
+    const probe = window.DEMO.ROLES[0];
+    try {
+      const data = await api.login({
+        roles: (probe && probe.roles) || [],
+        role: (probe && probe.id) || "",
+        username: state.creds.username,
+        password: state.creds.password,
+        captcha_id: state.creds.captchaId,
+        captcha_code: code,
+      });
+      state.creds.probeToken = (data && data.token) || "";
+      state.creds.captchaCode = "";   // 已消费
+      renderLogin({ stage: "role" });
+      toast("登录成功，请选择岗位身份", "ok", 2400);
+    } catch (err) {
+      state.creds.probeToken = "";
+      state.creds.captchaCode = "";   // 一次性验证码：失败后必须换新码
+      // 业务拒绝（验证码/密码错误）用后端原文；网络层失败用友好文案，不暴露 "Failed to fetch"
+      const refused = err && (err.status === 400 || err.status === 429);
+      toast(refused
+        ? (err.message || "登录校验未通过，请重试")
+        : friendlyError(err).text, "bad", 4200);
+      fetchCaptcha();
+      const cap = document.getElementById("login-captcha-input");
+      if (cap) cap.value = "";
+    }
   }
 
+  /** 进入应用：岗位令牌按所选岗位重新签发（登录阶段令牌经 prevToken 透传）。 */
   function enterApp(roleId) {
-    if (!collectCreds()) return;   // 守卫校验不过：留在登录页
     const role = window.DEMO.ROLES.find((r) => r.id === roleId) || window.DEMO.ROLES[0];
+    const prevToken = state.creds.probeToken || "";
     state.role = role.id;
     state.token = "";          // 换岗位必须换令牌（令牌与岗位绑定），由 ensureSession 重新签发
     saveUser(role.id, "");
@@ -481,7 +589,7 @@
     if (root) { root.hidden = true; root.innerHTML = ""; }
     updateChrome();
     toast(`已进入：${role.name} · ${role.user}`, "ok", 2600);
-    startApp();
+    startApp(prevToken);
   }
 
   /* ---------- 岗位令牌（F2）：登录换令牌 + 启动时校验/静默补签 ---------- */
@@ -503,9 +611,10 @@
     };
     // 守卫开启（公网防刷）：携带账号/密码/验证码凭证。验证码一次性——
     // 提交后无论成败立即作废，失败须回登录页换新码重填。
+    // 选岗阶段通常已带登录阶段令牌（prevToken），后端凭有效令牌豁免本组凭证。
     if (state.creds.guard === true) {
       payload.username = state.creds.username || "admin";
-      payload.password = state.creds.password || "admin";
+      payload.password = state.creds.password || "";
       payload.captcha_id = state.creds.captchaId || "";
       payload.captcha_code = state.creds.captchaCode || "";
     }
@@ -513,6 +622,7 @@
       const data = await api.login(payload, prevToken);
       state.token = (data && data.token) || "";
       state.creds.captchaCode = "";   // 已消费，清空（用户名/密码保留便于重试）
+      state.creds.probeToken = "";    // 登录阶段令牌已换成岗位令牌，不再复用
       saveUser(role.id, state.token);
       return data;
     } catch (err) {
@@ -1762,7 +1872,12 @@
       host.appendChild(menu);
       menu.querySelector("#menu-switch").addEventListener("click", () => {
         menu.remove();
-        renderLogin();
+        /* 换岗不重新登录（2026-10-24）：直接把当前会话令牌作为 prevToken
+           透传给选岗阶段——选岗后 loginAs 凭有效令牌换发岗位令牌，后端豁免
+           验证码；只有「退出登录」才回到账号密码阶段。令牌失效时 loginAs
+           会按既有 401/400 路径弹回登录页，不会带着旧身份继续。 */
+        state.creds.probeToken = state.token || "";
+        renderLogin({ stage: "role" });
       });
       menu.querySelector("#menu-logout").addEventListener("click", () => {
         menu.remove();
@@ -1808,7 +1923,9 @@
     });
   }
 
-  async function startApp() {
+  /** 启动应用。``prevToken``：登录阶段已校验通过的令牌，选岗时透传给
+   *  ``ensureSession`` —— 后端凭有效令牌豁免验证码（验证码一次性已消费）。 */
+  async function startApp(prevToken) {
     await api.probe();           // 必须先探：决定 online 与同源基址，后续取数都依赖它
     /* 会话补签与三份目录**互不依赖**，必须并行：
        - 后端这三条都是只读快照（governance/permissions、governance/gates、
@@ -1819,7 +1936,7 @@
        三者内部都已 try/catch 不外抛，ensureSession 也只在失败时返回 null，
        故 Promise.all 不会因任一失败而中断启动。 */
     await Promise.all([
-      ensureSession(),           // F2：持有可用岗位令牌，写接口才有鉴权凭据
+      ensureSession(prevToken),  // F2：持有可用岗位令牌，写接口才有鉴权凭据
       loadPermCatalog(),
       loadGateCatalog(),
       loadColleagueCatalog(),
@@ -1900,8 +2017,9 @@
     /* 会话恢复口径（2026-10-20）：公网链接访客默认落在登录界面。
        - 同一标签页刷新（sessionStorage 会话标记还在）→ 直接进应用，所在屏由
          location.hash 恢复（见 startApp）；
-       - 新开 / 重开链接、新访客 → 一律先到登录界面；已选过岗位的回显
-         「已选择：xxx」并预选中，点「进入系统」一键直达，不丢便利性。
+       - 新开 / 重开链接、新访客 → 一律先到登录界面（账号密码 + 验证码）；
+         登录通过后，已选过岗位的会回显「已选择：xxx」并预选中，点「进入系统」
+         一键直达，不丢便利性。
        退出登录走 clearUser()，两个存储一起清。 */
     const saved = loadUser();
     let sameTab = false;
