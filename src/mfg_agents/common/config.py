@@ -94,6 +94,16 @@ class Settings:
     CACHE_TTL_S: int = int(os.getenv("CACHE_TTL_S", "600"))
     RATE_LIMIT_PER_MIN: int = int(os.getenv("RATE_LIMIT_PER_MIN", "60"))
 
+    # 登录验证码：有效期（秒）/ 单 IP 每分钟签发上限。
+    # 留空或非法值由 services/captcha.py 回落到内置默认（300s / 30 张），
+    # 避免配置写错把登录通道堵死。
+    CAPTCHA_TTL_S: int = int(os.getenv("CAPTCHA_TTL_S", "300"))
+    CAPTCHA_RATE_LIMIT: int = int(os.getenv("CAPTCHA_RATE_LIMIT", "30"))
+
+    # 前端静态目录（分离部署：前端由 Nginx 托管、后端只提供 /api）。
+    # 留空 = 使用包内 demo/ui/；配置了但目录不存在时同样回落到包内。
+    FRONTEND_DIR: str = os.getenv("FRONTEND_DIR", "")
+
     # LLM 提供方：显式设置优先；留空则自动解析（有 DS_KEY → deepseek，否则 ollama）
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "")
 

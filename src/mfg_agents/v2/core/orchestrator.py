@@ -10,6 +10,7 @@ NotificationService）、不做审批判断（必须经 WorkflowEngine）。
 from __future__ import annotations
 
 import logging
+import os
 import re
 import time
 import uuid
@@ -50,8 +51,9 @@ logger = logging.getLogger(__name__)
 # V2 资源默认路径（相对本文件：src/mfg_agents/v2/...）
 _V2_DIR = Path(__file__).resolve().parent.parent
 
-# 项目根（data/*.sql 所在；布局：src/mfg_agents/v2 → 根需上溯 3 级）
-_DATA_DIR = _V2_DIR.parents[2] / "data"
+# 种子 SQL 所在目录：容器内由 MFG_DATA_DIR=/app/seed 指定；
+# 本地开发缺省为项目根 data/（布局：src/mfg_agents/v2 → 根需上溯 3 级）
+_DATA_DIR = Path(os.getenv("MFG_DATA_DIR") or (_V2_DIR.parents[2] / "data"))
 # 按序执行的种子（幂等 INSERT OR IGNORE）：主扩充 + 工段/工序/工位明细 + 库存域
 # + 制造/品质看板万行体量扩充 + 不良柏拉图（日/月别 · 类别/工段）扩充
 # + 不良柏拉图产品分类（消费电子/智能电源/储能电源/车载）扩充 + 订单履约体量扩充

@@ -59,7 +59,12 @@ from .loader import (
     story_timeline,
 )
 from ..services.auth import AuthError, get_codec, resolve_login_roles
-from ..services.captcha import check_captcha_rate, issue_captcha, verify_captcha
+from ..services.captcha import (
+    captcha_ttl_s,
+    check_captcha_rate,
+    issue_captcha,
+    verify_captcha,
+)
 from ..services.data_scope import get_data_scope
 from ..services.workflow import (
     PermissionDenied,
@@ -87,6 +92,15 @@ async def _lifespan(_: FastAPI):
     # 40 槽成为并发会话上限——扩到 200 对齐 SaaS 小型规模目标。
     to_thread.current_default_thread_limiter().total_tokens = 200
     threading.Thread(target=_preheat_kb, name="kbqa-preheat", daemon=True).start()
+    # 案例域预热：把「首次访问才装配」的一次性成本前移到后台。
+    # 背景：CaseRuntime 懒加载首次装配会幂等重导种子并全量重建向量索引，
+    # 实测约 40 秒；若留给第一个用户请求，进案例检索会明显卡顿。
+    # 与 _preheat_kb 同样放 daemon 线程：**不能**在 lifespan 里同步装配，
+    # 否则服务启动与每个 TestClient 用例都要白等这 40 秒。
+    # CASE_PREWARM=0 可关闭；失败只告警，首个案例请求退回懒加载。
+    if _case_prewarm_enabled():
+        threading.Thread(target=_prewarm_case_runtime, name="case-preheat",
+                         daemon=True).start()
     # R6 遗留：催交 SLA 定时扫描（超时未闭环 → escalated）。默认 10 分钟一轮，
     # MFG_FOLLOWUP_SLA_SWEEP_S=0 可关闭；扫描失败只告警，不影响服务。
     sweeper: Optional[asyncio.Task] = None
@@ -117,6 +131,34 @@ def _preheat_kb() -> None:
         logger.info("[kbqa] 预热完成：search_kb 就绪（%.1fs）", time.time() - t0)
     except Exception as exc:  # noqa: BLE001 - 预热失败必须可绕过
         logger.warning("[kbqa] 预热失败（首问将冷启动）: %s", exc)
+
+
+def _case_prewarm_enabled() -> bool:
+    """案例域后台预热开关：``CASE_PREWARM``（默认开，0/false/off 关闭）。
+
+    关闭条件同时看 ``CASE_ENABLED``——案例域关掉了就没有装配的必要。
+    配置写错不该让服务起不来，非法值一律按「开」处理。
+    """
+    raw = (os.getenv("CASE_PREWARM", "1") or "").strip().lower()
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return bool(getattr(settings, "CASE_ENABLED", True))
+
+
+def _prewarm_case_runtime() -> None:
+    """后台装配案例运行时（消首个案例请求的装配等待）。
+
+    装配含种子幂等重导入与向量索引重建，耗时秒级且持全局锁；放 daemon
+    线程既让服务秒起，又让首个用户请求直接命中单例。失败只告警——案例域
+    不可用时接口按既有错误码降级，预热不是启动依赖。
+    """
+    t0 = time.time()
+    try:
+        _get_case_runtime()
+        logger.info("[case_runtime] 预热完成（首个案例请求不再等待装配，%.1fs）",
+                    time.time() - t0)
+    except Exception as exc:  # noqa: BLE001 - 预热是体验优化，不是启动依赖
+        logger.warning("[case_runtime] 预热失败（首次访问退化为懒加载）: %s", exc)
 
 
 def _followup_sweep_seconds() -> float:
@@ -757,7 +799,7 @@ def _verify_login_credentials(req: LoginRequest) -> None:
     if not ok:
         raise HTTPException(status_code=400, detail=message)
     admin_user = (os.getenv("MFG_ADMIN_USER", "admin") or "admin").strip()
-    admin_pass = os.getenv("MFG_ADMIN_PASS", "admin") or "admin"
+    admin_pass = os.getenv("MFG_ADMIN_PASS", "123") or "123"
     user_ok = secrets.compare_digest(req.username.strip(), admin_user)
     pass_ok = secrets.compare_digest(req.password, admin_pass)
     if not (user_ok and pass_ok):
@@ -823,7 +865,7 @@ def api_auth_captcha(request: Request) -> dict[str, Any]:
     captcha_id, svg = issue_captcha()
     return {"code": 0,
             "data": {"captcha_id": captcha_id, "svg": svg,
-                     "ttl_s": 300, "guard": _login_guard_enabled()},
+                     "ttl_s": captcha_ttl_s(), "guard": _login_guard_enabled()},
             "message": "ok"}
 
 
@@ -846,7 +888,7 @@ def api_auth_login(req: LoginRequest, request: Request) -> dict[str, Any]:
     """岗位登录：校验凭证与岗位 → 签发访问令牌（后续写接口凭令牌鉴权）。
 
     登录守卫（``MFG_LOGIN_GUARD``，默认开）：公网部署防刷——校验一次性图形
-    验证码 + 账号口令（默认 admin/admin，可用 ``MFG_ADMIN_USER`` /
+    验证码 + 账号口令（默认 admin/123，可用 ``MFG_ADMIN_USER`` /
     ``MFG_ADMIN_PASS`` 覆盖）。**携带有效令牌的补签/换岗豁免凭证校验**（见
     ``_has_valid_session``）。守卫关闭时只校验岗位合法性，保持免密演示的
     诚实边界；全部未识别 → 400，绝不下发匿名令牌。
@@ -3257,7 +3299,10 @@ def api_case_session(req: CaseSessionRequest) -> dict[str, Any]:
     except AuthError as exc:  # pragma: no cover - 角色非空时不会触发
         raise HTTPException(status_code=400, detail={
             "code": "CASE_TOKEN_INVALID", "message": str(exc)}) from exc
-    principal = _get_case_runtime().resolver.from_payload(issued, verify_pv=False)
+    # 性能：此处只需要把主体回显给前端，**不要**顺手取案例运行时——
+    # 那会触发种子重导入 + 向量索引全量重建（秒级、且持全局锁），
+    # 让「创建会话」这一纯身份签发动作被索引构建拖慢。
+    principal = _get_principal_resolver().from_payload(issued, verify_pv=False)
     return {
         "code": 0,
         "data": {
@@ -3993,7 +4038,12 @@ def api_case_cite(case_id: str, req: CaseCiteRequest, request: Request) -> dict[
 
 # ---------- 静态前端挂载（/demo-ui → demo/ui 目录） ----------
 
-_UI_DIR = Path(__file__).resolve().parent / "ui"
+_DEFAULT_UI_DIR = Path(__file__).resolve().parent / "ui"
+# 分离部署（前端由 Nginx 单独托管）时用 FRONTEND_DIR 指到外部目录；
+# 配置缺失或目录不存在一律回落到包内 ui/，不让静态挂载成为启动依赖。
+_UI_DIR = Path(str(getattr(settings, "FRONTEND_DIR", "") or _DEFAULT_UI_DIR))
+if not _UI_DIR.is_dir():
+    _UI_DIR = _DEFAULT_UI_DIR
 
 
 def _has_version_query(scope: Mapping[str, Any]) -> bool:

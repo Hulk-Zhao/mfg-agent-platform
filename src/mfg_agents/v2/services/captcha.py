@@ -6,9 +6,10 @@
 
 1. **图形验证码**：``GET /api/v2/auth/captcha`` 签发一次性验证码（SVG 内联，
    无 Pillow/字体依赖）；登录必须携带正确的 ``captcha_id + captcha_code``，
-   验证后立即作废（一次性），5 分钟过期——挡住脚本批量提交；
-2. **签发限速**：按来源 IP 滑动窗口限速（默认每分钟 30 张），防验证码端点
-   本身被刷爆内存/带宽。
+   验证后立即作废（一次性），默认 5 分钟过期（``CAPTCHA_TTL_S`` 可调）——
+   挡住脚本批量提交；
+2. **签发限速**：按来源 IP 滑动窗口限速（默认每分钟 30 张，``CAPTCHA_RATE_LIMIT``
+   可调），防验证码端点本身被刷爆内存/带宽。
 
 诚实边界（与 auth.py 的免密演示边界同类，写明以免被误读）：
 - 存储为进程内存字典，多 worker 部署（--workers >1）时验证码可能落在
@@ -24,8 +25,11 @@ import time
 from collections import OrderedDict
 from typing import Optional
 
+from ...common.config import settings
+
 __all__ = [
     "CaptchaExpiredError",
+    "captcha_ttl_s",
     "check_captcha_rate",
     "issue_captcha",
     "reset_captcha",
@@ -36,17 +40,41 @@ __all__ = [
 _CAPTCHA_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 _CAPTCHA_LEN = 4
 
+# 默认有效期（秒）：设置项缺失或非法时兜底
+_DEFAULT_TTL_S = 300
+# 默认单 IP 每分钟签发上限：设置项缺失或非法时兜底
+_DEFAULT_RATE_LIMIT = 30
+
 # 一次性存储：captcha_id -> (答案, 过期时间戳)。OrderedDict 便于淘汰最旧。
-_TTL_S = 300          # 5 分钟有效
 _MAX_ITEMS = 20000    # 容量上限（内存防线；正常流量远达不到）
 _STORE: "OrderedDict[str, tuple[str, float]]" = OrderedDict()
 _LOCK = threading.Lock()
 
-# 签发限速：每 IP 每分钟 30 张（正常人工刷新远达不到；脚本刷量直接 429）。
+# 签发限速窗口（秒）：固定 60s 滑窗，只让上限可配
 _RATE_WINDOW_S = 60.0
-_RATE_LIMIT = 30
 _MAX_IPS = 10000      # IP 记录条数上限，防字典膨胀
 _RATE: "OrderedDict[str, list[float]]" = OrderedDict()
+
+
+def captcha_ttl_s() -> int:
+    """验证码有效期（秒），来自 ``CAPTCHA_TTL_S``，非法值回落默认 300。
+
+    每次签发时动态读取——测试/运维改配置不必重启，也便于用例临时缩短 TTL。
+    """
+    try:
+        val = int(getattr(settings, "CAPTCHA_TTL_S", 0) or 0)
+    except (TypeError, ValueError):
+        val = 0
+    return val if val > 0 else _DEFAULT_TTL_S
+
+
+def _rate_limit() -> int:
+    """单 IP 每分钟签发上限，来自 ``CAPTCHA_RATE_LIMIT``，非法值回落默认 30。"""
+    try:
+        val = int(getattr(settings, "CAPTCHA_RATE_LIMIT", 0) or 0)
+    except (TypeError, ValueError):
+        val = 0
+    return val if val > 0 else _DEFAULT_RATE_LIMIT
 
 
 class CaptchaExpiredError(Exception):
@@ -67,7 +95,7 @@ def issue_captcha() -> tuple[str, str]:
         _evict_expired_locked(now)
         while len(_STORE) >= _MAX_ITEMS:
             _STORE.popitem(last=False)   # 淘汰最早签发的一张
-        _STORE[captcha_id] = (answer, now + _TTL_S)
+        _STORE[captcha_id] = (answer, now + captcha_ttl_s())
     return captcha_id, svg
 
 
@@ -97,10 +125,11 @@ def check_captcha_rate(key: str) -> bool:
     """签发限速（滑动窗口）。``key`` 通常为来源 IP。返回 False = 超限（应 429）。"""
     now = time.time()
     k = str(key or "unknown")
+    limit = _rate_limit()
     with _LOCK:
         window = _RATE.pop(k, [])
         window = [t for t in window if now - t < _RATE_WINDOW_S]
-        if len(window) >= _RATE_LIMIT:
+        if len(window) >= limit:
             _RATE[k] = window          # 超限也回写：继续累计，不重置窗口
             _evict_rate_locked()
             return False
