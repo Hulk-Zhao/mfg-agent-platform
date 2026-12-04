@@ -234,6 +234,18 @@
   /* ---------- 登录态（演示版免密码：选择岗位身份即登录，并换取访问令牌） ---------- */
 
   const USER_KEY = "mfg_gateway_user_v1";
+  const LOGIN_FONT_KEY = "mfg_gateway_login_font";
+  const LOGIN_FONT_SIZES = [
+    { id: "small", label: "小" },
+    { id: "standard", label: "标准" },
+    { id: "large", label: "大" },
+    { id: "extra-large", label: "特大" }
+  ];
+  let loginFontSize = "standard";
+  try {
+    const savedSize = localStorage.getItem(LOGIN_FONT_KEY);
+    if (LOGIN_FONT_SIZES.some((size) => size.id === savedSize)) loginFontSize = savedSize;
+  } catch (err) { /* 存储不可用时仍可在当前页面调整 */ }
   /* 会话标记（sessionStorage）：仅在同一标签页内存活。
      产品口径（2026-10-20）：拿到公网链接的访客，每次新开链接默认落在登录界面；
      只有同标签页刷新才直接恢复会话，关掉标签页 / 新开链接一律先见登录页。 */
@@ -278,51 +290,38 @@
     return role.abbr || role.name.slice(0, 1);
   }
 
-  function roleCardHtml(role, selected) {
+  function roleCardHtml(role, selected, current) {
     const cls = `role-card${selected ? " selected" : ""}`;
     const abbr = roleAbbr(role);
     const wideCls = abbr.length >= 4 ? " wide" : "";
-    return `<button class="${cls}" type="button" data-role="${esc(role.id)}" aria-pressed="${selected}">
-      <span class="role-avatar tone-${esc(role.tone || "blue")}${wideCls}">${esc(abbr)}</span>
-      <span class="role-main">
-        <span class="role-name">${esc(role.name)}</span>
-        <span class="role-user">${esc(role.user)} · ${esc(role.dept)}</span>
-        <span class="role-scope">${esc(role.scope || "")}</span>
-        <span class="role-scenarios">${(role.scenarios || []).map((s) => `<em>${esc(s)}</em>`).join("")}</span>
-      </span>
-      <span class="role-tick">${icon("check", 13)}</span>
-    </button>`;
+    const scenarios = (role.scenarios || []).filter(Boolean);
+    return `<div class="login-role-option">
+      <button class="${cls}" type="button" data-role="${esc(role.id)}" aria-pressed="${selected}">
+        <span class="role-avatar tone-${esc(role.tone || "blue")}${wideCls}">${esc(abbr)}</span>
+        <span class="role-main">
+          <span class="role-name">${esc(role.name)}</span>
+          <span class="role-user">${esc(role.user)}${current ? " · 当前岗位" : ""}</span>
+          <span class="role-scope">${esc(role.scope || "")}</span>
+        </span>
+        <span class="role-tick" aria-hidden="true">${icon("check", 13)}</span>
+      </button>
+      ${scenarios.length ? `<details class="login-role-details">
+        <summary>职责详情</summary>
+        <p>${esc(scenarios.join(" · "))}</p>
+      </details>` : ""}
+    </div>`;
   }
 
-  /** 按域分组渲染登录卡片：组标题 sticky（滚动时当前域标题始终可见）。
-   *  分组缺失（ROLE_GROUPS 未定义）时回退为单组平铺，保证旧数据可用。 */
-  function roleGroupsHtml(roles, selected) {
-    const groups = (window.DEMO.ROLE_GROUPS || []).filter((g) => (g.roles || []).length);
-    if (!groups.length) {
-      return roles.map((r) => roleCardHtml(r, r.id === selected)).join("");
-    }
-    const byId = {};
-    roles.forEach((r) => { byId[r.id] = r; });
-    const seen = {};
-    let html = "";
-    groups.forEach((g) => {
-      const cards = (g.roles || [])
-        .map((id) => byId[id])
-        .filter(Boolean)
-        .map((r) => { seen[r.id] = 1; return roleCardHtml(r, r.id === selected); })
-        .join("");
-      if (!cards) return;
-      html += `<div class="role-group-title section-title">${esc(g.name)}`
-        + `<span class="section-extra">× ${(g.roles || []).length}</span></div>`
-        + `<div class="role-group-grid">${cards}</div>`;
-    });
-    const rest = roles.filter((r) => !seen[r.id]);
-    if (rest.length) {
-      html += `<div class="role-group-title section-title">其他`
-        + `<span class="section-extra">× ${rest.length}</span></div>`
-        + `<div class="role-group-grid">${rest.map((r) => roleCardHtml(r, r.id === selected)).join("")}</div>`;
-    }
-    return html;
+  function loginRoleGroups(roles) {
+    const byId = new Map(roles.map((role) => [role.id, role]));
+    const groups = (window.DEMO.ROLE_GROUPS || []).map((group) => ({
+      ...group,
+      roles: (group.roles || []).map((id) => byId.get(id)).filter(Boolean)
+    })).filter((group) => group.roles.length);
+    const grouped = new Set(groups.flatMap((group) => group.roles));
+    const rest = roles.filter((role) => !grouped.has(role));
+    if (rest.length) groups.push({ id: "other", name: groups.length ? "其他" : "岗位", roles: rest });
+    return groups;
   }
 
   /**
@@ -332,10 +331,12 @@
    * 「先登录、再选岗」确保未通过凭证校验时不会暴露岗位清单与数据视图入口。
    */
   function renderLogin(opts) {
+    closeDrills();
     const root = document.getElementById("login-root");
     if (!root) return;
     const roles = window.DEMO.ROLES;
-    let selected = roles.some((r) => r.id === state.role) ? state.role : "";
+    const groups = loginRoleGroups(roles);
+    let selected = roles.find((role) => role.id === state.role);
     const roleStage = !!(opts && opts.stage === "role");
 
     root.innerHTML = `
@@ -370,16 +371,45 @@
         <section class="login-panel${roleStage ? "" : " auth-stage"}">
           ${roleStage ? `
           <div class="login-panel-head">
-            <h2>选择岗位身份</h2>
-            <p>角色定义直接可见：决定数据权限、默认视图与可审批事项。选择岗位后进入，进入后可随时切换。</p>
+            <div class="login-header-row">
+              <div>
+                <h2 id="login-title" tabindex="-1">选择岗位身份</h2>
+                <p>岗位决定可查看的数据和可办理的事项。选择后进入，也可随时切换。</p>
+              </div>
+              <button type="button" class="login-font-toggle" aria-expanded="false" aria-controls="login-font-options">
+                <span aria-hidden="true">Aa</span> 字号
+              </button>
+            </div>
+            <div id="login-font-options" class="login-font-options" role="group" aria-label="字号" hidden>
+              ${LOGIN_FONT_SIZES.map((size) => `<button type="button" data-size="${size.id}" aria-pressed="${size.id === loginFontSize}">${size.label}</button>`).join("")}
+            </div>
           </div>
-          <div class="role-grid">${roleGroupsHtml(roles, selected)}</div>
+          <div class="login-filters">
+            <input type="search" id="login-role-search" aria-label="搜索岗位" placeholder="搜索岗位、缩写或姓名" autocomplete="off">
+            <label class="login-group-filter">分组
+              <select id="login-role-group">
+                <option value="">全部</option>
+                ${groups.map((group) => `<option value="${esc(group.id)}">${esc(group.name)}</option>`).join("")}
+              </select>
+            </label>
+          </div>
+          <div class="role-grid" aria-labelledby="login-title">
+            ${groups.map((group) => `
+              <section class="login-role-group" data-group="${esc(group.id)}" aria-label="${esc(group.name)}">
+                <h3 class="role-group-title section-title">${esc(group.name)}<span class="section-extra">× ${group.roles.length}</span></h3>
+                <div class="role-group-grid">
+                  ${group.roles.map((role) => roleCardHtml(role, role === selected, role.id === state.role)).join("")}
+                </div>
+              </section>`).join("")}
+            <p id="login-empty" role="status" hidden>未找到匹配的岗位，请调整搜索或分组。</p>
+          </div>
           <div class="login-panel-foot">
-            <div class="login-selected" id="login-selected">${selected
-              ? `已选择：${esc(currentRole().name)} · ${esc(currentRole().user)}`
-              : "请选择一个岗位身份"}</div>
-            <button class="login-enter" id="login-enter" type="button" ${selected ? "" : "disabled"}>
-              进入系统 ${icon("arrow", 15)}
+            <div class="login-selected" role="status" aria-atomic="true">
+              <strong id="login-selected"></strong>
+              <span id="login-role-details"></span>
+            </div>
+            <button class="login-enter" id="login-enter" type="button" disabled>
+              进入工作台 ${icon("arrow", 15)}
             </button>
           </div>` : `
           <div class="login-auth">
@@ -416,7 +446,9 @@
         </section>
       </div>`;
 
+    root.dataset.fontSize = loginFontSize;
     root.hidden = false;
+    document.getElementById("app").inert = true;
 
     if (!roleStage) {
       // 登录阶段：验证码点图换一张；密码/验证码回车 = 提交
@@ -434,26 +466,81 @@
       return;
     }
 
-    // 岗位选择阶段：卡片选中 + 进入系统
+    // 岗位选择阶段：搜索 / 分组筛选、职责详情与独立字号。
+    root.querySelector("#login-title").focus({ preventScroll: true });
     const cards = root.querySelectorAll(".role-card");
     const btn = root.querySelector("#login-enter");
     const selLabel = root.querySelector("#login-selected");
+    const selectedDetails = root.querySelector("#login-role-details");
+    const updateSelection = () => {
+      selLabel.textContent = selected ? `已选中 ${selected.name} · ${selected.user}` : "请选择一个岗位";
+      selectedDetails.textContent = selected
+        ? [selected.scope, ...(selected.scenarios || [])].filter(Boolean).join(" · ") : "";
+      btn.disabled = !selected;
+    };
     cards.forEach((card) => {
-      const pick = () => {
-        selected = card.dataset.role;
+      card.addEventListener("click", () => {
+        selected = roles.find((role) => role.id === card.dataset.role);
         cards.forEach((c) => {
           const on = c === card;
           c.classList.toggle("selected", on);
           c.setAttribute("aria-pressed", String(on));
+          if (!on) c.parentElement.querySelector(".login-role-details[open]")?.removeAttribute("open");
         });
-        const role = roles.find((r) => r.id === selected);
-        if (selLabel && role) selLabel.textContent = `已选择：${role.name} · ${role.user}`;
-        if (btn) btn.disabled = false;
-      };
-      card.addEventListener("click", pick);
-      card.addEventListener("dblclick", () => { if (selected) enterApp(selected); });
+        updateSelection();
+      });
+      card.addEventListener("dblclick", () => { if (selected) enterApp(selected.id); });
     });
-    if (btn) btn.addEventListener("click", () => { if (selected) enterApp(selected); });
+    updateSelection();
+    btn.addEventListener("click", () => { if (selected) enterApp(selected.id); });
+    root.querySelectorAll(".login-role-details").forEach((disclosure) => {
+      disclosure.addEventListener("toggle", () => {
+        if (disclosure.open) disclosure.scrollIntoView({ block: "nearest" });
+      });
+    });
+
+    const search = root.querySelector("#login-role-search");
+    const groupFilter = root.querySelector("#login-role-group");
+    const groupSections = root.querySelectorAll(".login-role-group");
+    const empty = root.querySelector("#login-empty");
+    const searchText = new Map(roles.map((role) => [
+      role.id, [role.name, role.abbr, role.user, role.dept].filter(Boolean).join(" ").toLowerCase()
+    ]));
+    const filterRoles = () => {
+      const query = search.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        card.parentElement.hidden = !searchText.get(card.dataset.role).includes(query);
+      });
+      groupSections.forEach((section) => {
+        section.hidden = Boolean(groupFilter.value && section.dataset.group !== groupFilter.value)
+          || !section.querySelector(".login-role-option:not([hidden])");
+      });
+      empty.hidden = Array.from(groupSections).some((section) => !section.hidden);
+    };
+    search.addEventListener("input", filterRoles);
+    groupFilter.addEventListener("change", filterRoles);
+
+    const fontToggle = root.querySelector(".login-font-toggle");
+    const fontOptions = root.querySelector("#login-font-options");
+    const sizeButtons = fontOptions.querySelectorAll("button");
+    const setFontOptionsOpen = (open) => {
+      fontOptions.hidden = !open;
+      fontToggle.setAttribute("aria-expanded", String(open));
+    };
+    fontToggle.addEventListener("click", () => setFontOptionsOpen(fontOptions.hidden));
+    fontToggle.closest(".login-panel-head").addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || fontOptions.hidden) return;
+      setFontOptionsOpen(false);
+      fontToggle.focus();
+    });
+    sizeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        loginFontSize = button.dataset.size;
+        root.dataset.fontSize = loginFontSize;
+        sizeButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+        try { localStorage.setItem(LOGIN_FONT_KEY, loginFontSize); } catch (err) { /* 当前页面仍然生效 */ }
+      });
+    });
   }
 
   /**
@@ -587,6 +674,8 @@
     saveUser(role.id, "");
     const root = document.getElementById("login-root");
     if (root) { root.hidden = true; root.innerHTML = ""; }
+    document.getElementById("app").inert = false;
+    closeDrills();
     updateChrome();
     toast(`已进入：${role.name} · ${role.user}`, "ok", 2600);
     startApp(prevToken);
@@ -700,7 +789,7 @@
   }
 
   function toast(message, type = "info", duration = 3200) {
-    const root = document.getElementById("toast-root");
+    const root = drills.at(-1)?.querySelector(".toast-root") || document.getElementById("toast-root");
     if (!root) return;
     const node = document.createElement("div");
     node.className = `toast ${type}`;
@@ -1523,6 +1612,7 @@
   function renderNav() {
     const nav = document.getElementById("main-nav");
     if (!nav) return;
+    const focused = nav.contains(document.activeElement);
     let html = "";
     let lastGroup = "";
     // 只渲染当前岗位可见项；分组标题按"可见项里出现过的分组"生成，
@@ -1532,14 +1622,18 @@
         html += `<div class="nav-group-label">${esc(item.group)}</div>`;
         lastGroup = item.group;
       }
-      html += `<button class="nav-item${item.id === state.screen ? " active" : ""}" `
-        + `data-screen="${item.id}" title="${esc(item.label)}">${icon(item.icon, 17)}`
+      const current = item.id === state.screen;
+      html += `<button class="nav-item${current ? " active" : ""}" `
+        + `data-screen="${item.id}" aria-label="${esc(item.label)}" ${current ? 'aria-current="page"' : ""} title="${esc(item.label)}">${icon(item.icon, 17)}`
         + `<span>${esc(item.label)}</span></button>`;
     });
     nav.innerHTML = html;
     nav.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => navigate(btn.dataset.screen));
     });
+    const current = nav.querySelector('[aria-current="page"]');
+    if (focused) current?.focus({ preventScroll: true });
+    if (nav.scrollWidth > nav.clientWidth) current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function updateChrome() {
@@ -1619,6 +1713,70 @@
     }
   }
 
+  const drills = [];
+  let drillSequence = 0;
+
+  function openDrill(title, opener, render, size = "") {
+    const dialog = document.createElement("dialog");
+    const headingId = `drill-title-${++drillSequence}`;
+    dialog.className = `drill-dialog ${size}`;
+    dialog.dataset.level = String(drills.length + 1);
+    dialog.setAttribute("aria-labelledby", headingId);
+    dialog.innerHTML = `
+      <header class="drill-header">
+        <h2 id="${headingId}">${esc(title)}</h2>
+        <button type="button" class="drill-close" aria-label="关闭" title="关闭" autofocus>${icon("x", 21)}</button>
+      </header>
+      <div class="drill-body"></div>
+      <div class="toast-root" aria-live="polite"></div>`;
+    const closeButton = dialog.querySelector(".drill-close");
+    const body = dialog.querySelector(".drill-body");
+    const close = () => {
+      if (drills.at(-1) !== dialog) return;
+      drills.pop();
+      dialog.close();
+      dialog.remove();
+      document.body.classList.toggle("drill-open", drills.length > 0);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      else drills.at(-1)?.querySelector(".drill-close").focus({ preventScroll: true });
+    };
+    closeButton.addEventListener("click", close);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+    drills.push(dialog);
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    document.body.classList.add("drill-open");
+    render(body, headingId);
+    return body;
+  }
+
+  function closeDrills() {
+    while (drills.length) drills.at(-1).querySelector(".drill-close").click();
+  }
+
+  function drillLink(title, html, label = esc(title), className = "btn btn-outline btn-sm") {
+    return `<button type="button" class="${className}" aria-haspopup="dialog" data-drill-title="${esc(title)}">${label}${icon("chevron", 13)}</button><template>${html}</template>`;
+  }
+
+  function openScreen(screenId, opener, options = {}) {
+    screenId = canonScreen(screenId);
+    const item = visibleNav().find((n) => n.id === screenId);
+    if (!item) return;
+    if (screenId === "chat" && options.question) {
+      try {
+        sessionStorage.setItem("chat_prefill", options.question);
+        sessionStorage.setItem("chat_ask_ctx", JSON.stringify({ module: "drill" }));
+      } catch (err) { /* 隐私模式下仍打开问数屏 */ }
+    }
+    openDrill(options.title || item.title || item.label, opener, (root, id) => {
+      const view = { ...options, id, dialog: true };
+      renderView(root, screenId, view);
+    }, screenId === "chat" ? "drill-chat" : "");
+  }
+
   function navigate(screenId) {
     screenId = canonScreen(screenId);
     // 只允许跳到当前岗位可见的屏：URL 里手输 #/spc 而该岗位无权限时，
@@ -1626,6 +1784,7 @@
     const allowed = visibleNav();
     const target = allowed.find((n) => n.id === screenId) || allowed[0];
     if (!target) return;
+    closeDrills();
     state.screen = target.id;
     if (location.hash !== `#/${target.id}`) location.hash = `#/${target.id}`;
     updateChrome();
@@ -1639,22 +1798,32 @@
   function renderScreen() {
     const root = document.getElementById("screen-root");
     if (!root) return;
-    let fn = window.Screens && window.Screens[`render_${state.screen}`];
-    if (!fn && state.screen === "help" && window.HelpScreen) fn = window.HelpScreen.render;
-    // T05：场景屏由 SceneRegistry 分派，复用下面的 try/catch + friendlyError 路径
-    if (!fn && window.SceneRegistry && window.SceneRegistry.has(state.screen)) {
-      fn = (r, c) => window.SceneRegistry.render(state.screen, r, c);
+    renderView(root, state.screen);
+  }
+
+  function renderView(root, screenId, view = {}) {
+    let fn = window.Screens && window.Screens[`render_${screenId}`];
+    if (!fn && screenId === "help" && window.HelpScreen) fn = window.HelpScreen.render;
+    // 主屏继续按 state.screen 分派；弹窗屏按调用方显式给出的 screenId 分派。
+    const registered = window.SceneRegistry && (screenId === state.screen
+      ? window.SceneRegistry.has(state.screen)
+      : window.SceneRegistry.has(screenId));
+    if (!fn && registered) {
+      fn = (r, c) => window.SceneRegistry.render(screenId, r, c);
     }
     if (typeof fn !== "function") {
-      root.innerHTML = `<div class="empty">屏幕未注册: ${esc(state.screen)}</div>`;
+      root.innerHTML = `<div class="empty">屏幕未注册: ${esc(screenId)}</div>`;
       return;
     }
     try {
       fn(root, {
-        state, api, UI: { icon, esc, badge, toast, spinner, fmtClock, fmtDateTime, fmtRemain, demoFlag, realFlag, friendlyError },
+        state, api, root, view,
+        UI: { icon, esc, badge, toast, spinner, fmtClock, fmtDateTime, fmtRemain, demoFlag, realFlag, friendlyError, drillLink },
         DEMO: window.DEMO, perms: state.perms, gates: state.gates,
-        navigate, refreshScreen, setRole, currentRole, visibleNav,
+        colleagues: state.colleagues,
+        navigate, openDrill, openScreen, setRole, currentRole, visibleNav,
         currentColleague, setColleague,
+        refreshScreen: () => { if (root.isConnected) renderView(root, screenId, view); },
       });
     } catch (err) {
       console.error("[screen] 渲染失败:", err);
@@ -1694,6 +1863,7 @@
     }
     // 换岗必须换令牌（令牌与岗位绑定）：旧令牌暂存透传给补签——后端凭
     // 有效旧令牌豁免验证码，否则守卫开启时切换岗位会被弹回登录页。
+    closeDrills();
     const prevToken = state.token;
     state.role = roleId;
     state.token = "";
@@ -1764,28 +1934,24 @@
     const renderPanel = (results) => {
       closePanel();
       panel = document.createElement("div");
-      panel.style.cssText = "position:absolute;top:34px;right:0;width:340px;background:#fff;border:1px solid var(--border);"
-        + "border-radius:10px;box-shadow:var(--shadow-pop);z-index:100;overflow:hidden;";
+      panel.className = "search-panel";
       let html = "";
       if (!results.length) {
-        html = `<div style="padding:16px;font-size: calc(12.5px * var(--font-scale));color:var(--text-3);text-align:center;">未命中演示数据</div>`;
+        html = `<div class="search-panel-empty">未命中演示数据</div>`;
       } else {
         results.forEach((r, i) => {
-          html += `<div class="search-hit" data-idx="${i}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;gap:9px;align-items:center;">`
+          html += `<button type="button" class="search-hit" data-idx="${i}">`
             + `<span class="badge badge-blue">${esc(r.type)}</span>`
-            + `<div style="min-width:0;"><div style="font-size: calc(12.8px * var(--font-scale));font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.title)}</div>`
-            + `<div style="font-size: calc(11.5px * var(--font-scale));color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.sub)}</div></div></div>`;
+            + `<span class="search-hit-main"><span class="search-hit-title">${esc(r.title)}</span>`
+            + `<span class="search-hit-sub">${esc(r.sub)}</span></span></button>`;
         });
-        html += `<div style="padding:7px 14px;font-size: calc(11px * var(--font-scale));color:var(--text-3);background:#F8FAFD;">检索范围为演示数据（订单 / 预警 / 工单）</div>`;
+        html += `<div class="search-panel-note">订单 / 预警 / 工单为演示数据；问数与报告保留真实链路入口</div>`;
       }
       panel.innerHTML = html;
       const wrap = input.closest(".topbar-search");
       if (wrap) {
-        wrap.style.position = "relative";
         wrap.appendChild(panel);
         panel.querySelectorAll(".search-hit").forEach((hit) => {
-          hit.addEventListener("mouseenter", () => { hit.style.background = "#F2F7FC"; });
-          hit.addEventListener("mouseleave", () => { hit.style.background = "#fff"; });
           hit.addEventListener("click", () => {
             const hit2 = results[Number(hit.dataset.idx)];
             if (hit2.ask) {
@@ -1844,10 +2010,14 @@
   function wireUserMenu() {
     const chip = document.getElementById("user-chip");
     if (!chip) return;
+    const closeMenu = () => {
+      document.getElementById("user-menu")?.remove();
+      chip.setAttribute("aria-expanded", "false");
+    };
     chip.addEventListener("click", (e) => {
       e.stopPropagation();
       const existing = document.getElementById("user-menu");
-      if (existing) { existing.remove(); return; }
+      if (existing) { closeMenu(); return; }
       const role = currentRole();
       const menu = document.createElement("div");
       menu.id = "user-menu";
@@ -1870,8 +2040,9 @@
       if (!host) return;
       host.style.position = "relative";
       host.appendChild(menu);
+      chip.setAttribute("aria-expanded", "true");
       menu.querySelector("#menu-switch").addEventListener("click", () => {
-        menu.remove();
+        closeMenu();
         /* 换岗不重新登录（2026-10-24）：直接把当前会话令牌作为 prevToken
            透传给选岗阶段——选岗后 loginAs 凭有效令牌换发岗位令牌，后端豁免
            验证码；只有「退出登录」才回到账号密码阶段。令牌失效时 loginAs
@@ -1880,19 +2051,22 @@
         renderLogin({ stage: "role" });
       });
       menu.querySelector("#menu-logout").addEventListener("click", () => {
-        menu.remove();
+        closeMenu();
         clearUser();
         state.token = "";   // 退出即作废岗位令牌
         state.role = "";   // 退出后必须重新选择身份，不保留上次选中
         renderLogin();
       });
-      const close = (ev) => {
-        if (!menu.contains(ev.target) && ev.target !== chip) {
-          menu.remove();
-          document.removeEventListener("click", close);
-        }
-      };
-      setTimeout(() => document.addEventListener("click", close), 0);
+    });
+    document.addEventListener("click", (event) => {
+      const menu = document.getElementById("user-menu");
+      if (menu && !menu.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && chip.getAttribute("aria-expanded") === "true") {
+        closeMenu();
+        chip.focus();
+      }
     });
   }
 
@@ -1905,6 +2079,19 @@
     updateChrome();
     wireGlobalSearch();
     wireUserMenu();
+    document.addEventListener("click", (event) => {
+      const query = event.target.closest("[data-drill-question]");
+      if (query) {
+        openScreen("chat", query, { question: query.dataset.drillQuestion });
+        return;
+      }
+      const button = event.target.closest("[data-drill-title]");
+      const template = button?.nextElementSibling;
+      if (template?.tagName !== "TEMPLATE") return;
+      openDrill(button.dataset.drillTitle, button, (body) => {
+        body.appendChild(template.content.cloneNode(true));
+      }, "drill-detail");
+    });
 
     const refreshBtn = document.getElementById("btn-refresh");
     if (refreshBtn) refreshBtn.addEventListener("click", () => {
@@ -2049,11 +2236,11 @@
 
   window.App = {
     state, api, navigate, refreshScreen, setRole,
-    currentRole,
+    currentRole, openDrill, openScreen,
     currentColleague, setColleague, colleagueOf,
     showLogin: renderLogin,
     enterApp,
-    UI: { icon, esc, badge, toast, spinner, fmtClock, fmtDateTime, fmtRemain, demoFlag, realFlag, friendlyError },
+    UI: { icon, esc, badge, toast, spinner, fmtClock, fmtDateTime, fmtRemain, demoFlag, realFlag, friendlyError, drillLink },
     NAV_ITEMS,
     visibleNav,      // 当前岗位可见导航（帮助中心 / 测试复用同一口径）
   };

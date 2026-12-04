@@ -135,7 +135,7 @@
   const ROLE_KPIS = {
     gm: [
       { icon: "orders", tone: "blue", num: "92.4%", label: "订单准交率 OTD", trend: "近 4 周 +1.8pct", up: false , ask: "最近一周有哪些订单存在延期风险？", drill: { screen: "orders", kpi: "otd" }},
-      { icon: "activity", tone: "red", num: "386", label: "客诉 PPM（本月）", trend: "华为终端 S 级订单临期", up: true , ask: "本月客诉集中在哪些问题？"},
+      { icon: "activity", tone: "red", num: "386", label: "客诉 PPM（本月）", trend: "", up: false , ask: "本月客诉集中在哪些问题？"},
       { icon: "warn", tone: "red", num: "5", label: "跨部门风险工单", trend: "2 张待升级", up: true , ask: "现在有哪些跨部门工单超时了？"},
     ],
     mfg: [

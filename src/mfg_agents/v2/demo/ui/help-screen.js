@@ -214,7 +214,6 @@
 
   async function loadAgents(ctx) {
     const grid = document.getElementById("help-agents-grid");
-    const toolsBox = document.getElementById("help-tools-body");
     if (!grid) return;
     let agents = FALLBACK_AGENTS;
     let tools = FALLBACK_TOOLS;
@@ -230,6 +229,7 @@
         }
       }
     } catch (e) { /* 离线兜底 */ }
+    if (!grid.isConnected) return;
     grid.innerHTML = agents.map((a) => {
       const abbr = a.abbr || (a.name || a.key).slice(0, 1);
       return `
@@ -240,17 +240,20 @@
           <div class="agent-key">${esc(abbr)} Agent · key: ${esc(a.key)}</div></div>
         </div>
         <div class="agent-sec"><b>意图</b>${esc(trimIntent(a.role || ""))}</div>
-        <details class="agent-more">
-          <summary>边界与 HITL 准则</summary>
-          <div class="agent-more-body">
-            <div class="agent-sec"><b>边界</b>${esc(a.boundary || "")}</div>
-            <div class="agent-sec hitl"><b>HITL</b>${esc(a.hitl_rule || "")}</div>
-          </div>
-        </details>
+        <div class="drill-entry">${ctx.UI.drillLink((a.name || a.key) + " · 职责边界与人工确认", `<div class="card card-pad">
+          <div class="agent-sec"><b>边界</b>${esc(a.boundary || "")}</div>
+          <div class="agent-sec hitl"><b>HITL</b>${esc(a.hitl_rule || "")}</div>
+        </div>`, "职责边界与人工确认")}</div>
       </div>`;
     }).join("");
-    if (toolsBox) {
-      toolsBox.innerHTML = tools.map((t) => `<div class="brief-item tool-row"><span class="k">${esc(t.name)}</span><span class="v">${esc(t.desc)}（${esc(t.kind)}）</span></div>`).join("");
+    const architecture = document.getElementById("help-architecture-entry");
+    if (architecture) {
+      architecture.innerHTML = ctx.UI.drillLink("协同架构与工具", `
+        <div class="card card-pad">
+          <div class="help-architecture">${architectureSvg()}</div>
+          <p class="help-dialog-note">工具由 ToolRegistry 一次注册、多处暴露（HTTP / MCP / A2A / 域智能体 function calling）。每次调用必带 user_ctx；治理终批工具不对智能体开放。</p>
+          <div>${tools.map((t) => `<div class="brief-item tool-row"><span class="k">${esc(t.name)}</span><span class="v">${esc(t.desc)}（${esc(t.kind)}）</span></div>`).join("")}</div>
+        </div>`);
     }
     const cnt = document.getElementById("help-agents-count");
     if (cnt) cnt.textContent = agents.length + " 个";
@@ -641,8 +644,8 @@
 
         ${methodologyHtml()}
 
-        <div class="section-title">协同架构 <span class="section-extra">分层视图 · 与代码现状对齐</span></div>
-        <div class="card" style="padding:14px">${architectureSvg()}</div>
+        <div class="section-title">协同架构与工具 <span class="section-extra">分层视图 · 实时工具清单 · 弹窗查看</span></div>
+        <div class="workspace-section" id="help-architecture-entry"><div class="empty">正在加载协同架构…</div></div>
 
         <div class="section-title">悬浮帮助助手 <span class="section-extra">场景识别 · 预置答疑 · 可拖动</span></div>
         <div class="card" style="padding:13px;font-size: calc(12.5px * var(--font-scale));line-height:2;color:var(--text-2)">
@@ -728,12 +731,6 @@
 
         <div class="section-title">智能体配置 <span class="section-extra" id="help-agents-source">加载中…</span></div>
         <div class="grid agent-grid" id="help-agents-grid"><div class="empty">正在加载智能体配置…</div></div>
-
-        <div class="section-title">智能体可用工具 <span class="section-extra">与 MCP / A2A 同源 · 能力边界 = 工具边界</span></div>
-        <div class="card" style="padding:6px 14px 10px">
-          <div style="font-size: calc(12px * var(--font-scale));color:var(--text-3);padding:6px 0 4px">工具由 <code>ToolRegistry</code> 一次注册、多处暴露（HTTP / MCP / A2A / <b>域智能体 function calling</b>），按 tier 0/1/2 治理分级；域智能体的附加工具（SPC 过程能力、质量追溯、ATP、供应风险等）直接从同一注册表按域装配——单一事实源，新增工具四处生效。每个工具调用必带 <code>user_ctx</code>，因此<b>工具不是权限后门</b>；含终批动作的治理工具（workflow.act）不对智能体开放。清单实时同步自后端，数量随部署形态变化。</div>
-          <div id="help-tools-body"></div>
-        </div>
 
         <div class="section-title">数据口径词典 <span class="section-extra" id="help-dict-source">加载中…</span></div>
         <div class="card" style="padding:13px">

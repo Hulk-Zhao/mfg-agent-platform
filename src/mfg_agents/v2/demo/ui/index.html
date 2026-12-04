@@ -24,7 +24,7 @@
     })();
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23185FA5'/%3E%3Cpath d='M12 4L4 8v8l8 4 8-4V8l-8-4z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4 8l8 4 8-4M12 20v-8' stroke='white' stroke-width='1.6' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="app.css?v=qb4" />
+  <link rel="stylesheet" href="app.css?v=portal-ui1" />
   <!-- 适龄化显示增强：纯覆盖层，必须排在 app.css 之后 -->
   <link rel="stylesheet" href="aging.css?v=2" />
 </head>
@@ -65,7 +65,7 @@
         </div>
         <div class="topbar-search">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="text" id="global-search" placeholder="搜索订单 / 工单 / 预警 / 报告…" autocomplete="off" />
+          <input type="search" id="global-search" aria-label="全局搜索" placeholder="搜索订单 / 工单 / 预警 / 报告…" autocomplete="off" />
         </div>
         <div class="topbar-right">
           <div class="backend-status" id="backend-status" title="后端连接状态">
@@ -75,13 +75,13 @@
           <button class="icon-btn" id="btn-refresh" title="刷新当前页面">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           </button>
-          <div class="user-chip" id="user-chip">
-            <div class="avatar" id="user-avatar">总</div>
-            <div class="user-meta">
-              <div class="user-name" id="user-name">张明</div>
-              <div class="user-role" id="user-role">总经理</div>
-            </div>
-          </div>
+          <button type="button" class="user-chip" id="user-chip" aria-label="当前岗位与账号选项" aria-expanded="false">
+            <span class="avatar" id="user-avatar" aria-hidden="true">总</span>
+            <span class="user-meta">
+              <span class="user-name" id="user-name">张明</span>
+              <span class="user-role" id="user-role">总经理</span>
+            </span>
+          </button>
         </div>
       </header>
       <main class="content" id="screen-root" aria-live="polite"></main>
@@ -93,7 +93,7 @@
   <!-- defer：并行下载且不阻塞首屏渲染。顺序保持 demo-data → terms → app → screens → help
        （依赖前序定义）。app.js 内部已在 DOMContentLoaded 时 boot()（带 readyState 兜底），
        无需额外引导脚本。公网隧道下白屏从 ~12s 降到 ~4s（GZipMiddleware 生效后更短）。 -->
-  <script defer src="demo-data.js?v=perf2"></script>
+  <script defer src="demo-data.js?v=portal-ui1"></script>
   <script defer src="terms.js?v=perf2"></script>
   <script defer src="./scenes/registry.js"></script>
   <script defer src="./scenes/scene-kit.js"></script>
@@ -110,12 +110,12 @@
   <script defer src="./scenes/s05-trace.js"></script>
   <!-- T08：S6 采购执行场景屏（自注册到 SceneRegistry，不改 app.js） -->
   <script defer src="./scenes/s06-procurement.js"></script>
-  <script defer src="app.js?v=perf4"></script>
+  <script defer src="app.js?v=portal-ui1"></script>
   <script defer src="screens.js?v=qb3"></script>
   <!-- 报告中心：覆盖 screens.js 的静态版 render_reports（新增文件，不改既有函数体） -->
   <script defer src="./reports-screen.js?v=1"></script>
   <script defer src="./case-screen.js?v=chat1"></script>
-  <script defer src="./help-screen.js?v=perf3"></script>
+  <script defer src="./help-screen.js?v=portal-ui1"></script>
   <!-- 悬浮帮助助手：自包含（不依赖加载顺序，运行时只读 window.App.state）-->
   <script defer src="./float-help.js"></script>
   <!-- 个性化主题切换器：自包含（明暗主题 + 主题色，偏好存 localStorage）-->
