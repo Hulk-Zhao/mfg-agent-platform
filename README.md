@@ -5,7 +5,7 @@
 > 跨部门问数、取证、工单、会签和报告放在同一个入口，结论保留来源与责任记录。
 
 <p align="center">
-  <img src="docs/images/screen-login.png" alt="登录与岗位选择" width="460">
+  <img src="docs/images/screen-login.png?v=c972fa8" alt="登录与岗位选择" width="460">
 </p>
 
 <p align="center"><sub>登录后选择岗位身份：31 个岗位，按经营、质量、制造、研发、供应链分组</sub></p>
@@ -74,7 +74,7 @@
 ### 3.1 协同问数
 
 <p align="center">
-  <img src="docs/images/screen-chat.png" alt="协同问数：跨域态势汇总" width="920">
+  <img src="docs/images/screen-chat.png?v=c972fa8" alt="协同问数：跨域态势汇总" width="920">
 </p>
 
 <p align="center"><sub>跨域态势汇总：按当月口径汇总未达标项，并给出目标、缺口与来源</sub></p>
@@ -92,7 +92,7 @@
 ### 3.2 经营与制造看板
 
 <p align="center">
-  <img src="docs/images/screen-orders.png" alt="订单履约看板" width="920">
+  <img src="docs/images/screen-orders.png?v=c972fa8" alt="订单履约看板" width="920">
 </p>
 
 <p align="center"><sub>订单履约看板：OTD / OTIF / 延期 / 齐套四类 KPI，支持客户与型号下钻</sub></p>
@@ -108,7 +108,7 @@
 ### 3.3 人工在环与报告
 
 <p align="center">
-  <img src="docs/images/screen-hitl.png" alt="审批确认中心" width="920">
+  <img src="docs/images/screen-hitl.png?v=c972fa8" alt="审批确认中心" width="920">
 </p>
 
 <p align="center"><sub>审批确认中心：质量总监视角的 8D 关闭待办；动作、会签人与权限由后端决定</sub></p>
@@ -119,7 +119,7 @@
 - 待办队列区分“没有资格看”和“没有你的活”，权限不足不会伪装成空队列。
 
 <p align="center">
-  <img src="docs/images/screen-reports.png" alt="报告中心" width="920">
+  <img src="docs/images/screen-reports.png?v=c972fa8" alt="报告中心" width="920">
 </p>
 
 <p align="center"><sub>报告中心：报告总量、待审定、已派发与数据缺口一屏可见</sub></p>
@@ -131,7 +131,7 @@
 ### 3.4 企业制度问答与制造案例
 
 <p align="center">
-  <img src="docs/images/screen-kbqa.png" alt="企业制度问答" width="760">
+  <img src="docs/images/screen-kbqa.png?v=c972fa8" alt="企业制度问答" width="760">
 </p>
 
 <p align="center"><sub>企业制度问答：FAQ 直答带制度编号与出处，命中失败时明确说明</sub></p>
@@ -141,7 +141,7 @@
 - 回答带制度编号、类别和耗时；没有出处的回答不会伪装成制度原文。
 
 <p align="center">
-  <img src="docs/images/screen-cases.png" alt="制造案例检索" width="920">
+  <img src="docs/images/screen-cases.png?v=c972fa8" alt="制造案例检索" width="920">
 </p>
 
 <p align="center"><sub>制造案例检索：权限前置过滤、案例卡片、引用校验与跨部门授权申请</sub></p>
