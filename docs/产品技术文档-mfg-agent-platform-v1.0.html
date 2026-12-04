@@ -1,407 +1,217 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>制造业多智能体协同平台 · 产品技术文档 v1.1</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品技术文档 · 智造协同平台</title>
 <style>
-  :root{
-    --ink:#1c2430; --ink-2:#3d4a5c; --ink-3:#6b7a8d;
-    --line:#dde5ee; --bg:#ffffff; --bg-soft:#f5f8fc; --bg-soft2:#eef3f9;
-    --brand:#0f4c81; --brand-soft:#e3eef8; --accent:#c25e00; --accent-soft:#fdf0e3;
-    --ok:#1a7f37; --ok-soft:#e6f4ea; --warn:#9a6700; --warn-soft:#fff8e6;
-    --crit:#b42318; --crit-soft:#fdecea;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
-    font-size:15px;line-height:1.8;}
-  .cover{background:linear-gradient(135deg,#eaf2fa 0%,#f7fafd 60%,#ffffff 100%);
-    border-bottom:1px solid var(--line);padding:56px 32px 40px;}
-  .wrap{max-width:1060px;margin:0 auto;padding:0 24px;}
-  .cover .kicker{color:var(--brand);font-weight:600;letter-spacing:.12em;font-size:13px;}
-  .cover h1{font-size:32px;margin:10px 0 6px;line-height:1.3;}
-  .cover .sub{color:var(--ink-2);font-size:16px;max-width:780px;}
-  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-size:13px;color:var(--ink-3);}
-  .meta b{color:var(--ink-2);font-weight:600;}
-  .layout{display:flex;gap:36px;padding:32px 0 80px;}
-  nav.toc{width:250px;flex:none;position:sticky;top:24px;align-self:flex-start;
-    max-height:calc(100vh - 48px);overflow:auto;font-size:13px;}
-  nav.toc .t{font-weight:700;color:var(--ink);margin-bottom:8px;font-size:13px;}
-  nav.toc a{display:block;color:var(--ink-3);text-decoration:none;padding:3px 8px;border-radius:6px;}
-  nav.toc a:hover{background:var(--bg-soft2);color:var(--brand);}
-  nav.toc .sub a{padding-left:22px;font-size:12.5px;}
-  main{flex:1;min-width:0;}
-  h2{font-size:22px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--brand-soft);}
-  h2 .no{color:var(--brand);font-size:14px;vertical-align:2px;margin-right:8px;font-weight:700;}
-  h3{font-size:17px;margin:26px 0 10px;}
-  h4{font-size:15px;margin:18px 0 6px;color:var(--ink-2);}
-  p{margin:8px 0;}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
-  th{background:var(--bg-soft2);text-align:left;padding:8px 10px;border:1px solid var(--line);font-weight:600;white-space:nowrap;}
-  td{padding:7px 10px;border:1px solid var(--line);vertical-align:top;}
-  tr:nth-child(even) td{background:#fafcfe;}
-  code{background:var(--bg-soft2);border-radius:4px;padding:1px 6px;font-size:12.5px;
-    font-family:Consolas,"Courier New",monospace;color:#0b3d66;}
-  pre{background:#0e2233;color:#dbe7f3;border-radius:10px;padding:14px 16px;overflow:auto;
-    font-size:12.5px;line-height:1.6;}
-  pre code{background:none;color:inherit;padding:0;}
-  .note,.warn,.crit{border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px;}
-  .note{background:var(--brand-soft);border-left:4px solid var(--brand);}
-  .warn{background:var(--warn-soft);border-left:4px solid var(--warn);}
-  .crit{background:var(--crit-soft);border-left:4px solid var(--crit);}
-  .note b,.warn b,.crit b{display:block;margin-bottom:2px;}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
-  .card{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
-  .card .h{font-weight:700;font-size:14px;margin-bottom:4px;color:var(--brand);}
-  .card .d{font-size:13px;color:var(--ink-2);}
-  .fig{margin:16px 0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;}
-  .fig .cap{font-size:12.5px;color:var(--ink-3);text-align:center;margin-top:6px;}
-  ul,ol{margin:8px 0;padding-left:24px;}
-  li{margin:3px 0;}
-  .footer{margin-top:56px;padding:18px 0 40px;border-top:1px solid var(--line);
-    color:var(--ink-3);font-size:12.5px;}
-  @media (max-width:900px){.layout{display:block;}nav.toc{position:static;width:auto;max-height:none;}
-    .grid3{grid-template-columns:1fr;}}
-  @media print{nav.toc{display:none;}.layout{display:block;}}
+:root{color-scheme:light;--ink:#132827;--muted:#405958;--accent:#006459;--soft:#e8f4ee;--line:#ceded7;--paper:#fff;--bg:#f4f7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+a{color:var(--accent);text-underline-offset:.23em}
+a:focus-visible{outline:3px solid #b34f11;outline-offset:4px}
+.skip{position:absolute;top:8px;left:12px;padding:.4rem .8rem;background:white;transform:translateY(-180%)}
+.skip:focus{transform:none}
+.wrap{width:min(100% - 48px,1080px);margin-inline:auto}
+.hero{background:#102e2b;color:#fff;padding:48px 0 42px;border-bottom:5px solid #62ba9e}
+.hero p{color:#e0eee9}
+.kicker{font-size:.9rem;margin:0 0 10px}
+h1,h2,h3{line-height:1.35;margin:0;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.35rem)}
+h2{font-size:clamp(1.4rem,3.1vw,1.9rem);margin-bottom:16px}
+h3{font-size:1.1rem;margin-bottom:7px}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+.lead{max-width:50em;font-size:1.08rem;margin:15px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;padding:17px 0;border-bottom:1px solid var(--line)}
+nav a{font-weight:600;padding-block:4px}
+main{padding:8px 0 24px}
+section{margin:32px 0;scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card,.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.card{padding:17px 19px}
+.card p,.muted{color:var(--muted)}
+.note{background:var(--soft);border-left:4px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;margin-top:15px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{vertical-align:top;padding:12px 15px;border-bottom:1px solid var(--line)}
+thead th{background:var(--soft);color:#183b35}
+tbody th{font-weight:700}
+tbody tr:last-child>*{border-bottom:0}
+.compact th:first-child{width:20%}
+.table-wrap+ol{margin-top:16px}
+ul,ol{margin:0;padding-left:1.55em}
+li+li{margin-top:7px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding-left:0;list-style:none}
+.flow li+li{margin-top:0}
+.footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:.92rem}
+code{font:inherit;font-size:.88em;background:#eef4f0;padding:2px 4px;overflow-wrap:anywhere}
+@media(max-width:720px){.wrap{width:calc(100% - 30px)}.hero{padding:30px 0 28px}.grid,.flow{grid-template-columns:1fr}.card{padding:14px 15px}section{margin:26px 0}.table-wrap table{min-width:34rem}}
+
+.cell-label{display:none}
+@media screen and (max-width:720px){
+  .table-wrap table{min-width:0}
+  .table-wrap table,.table-wrap tbody,.table-wrap tbody tr,.table-wrap tbody th,.table-wrap tbody td{display:block}
+  .table-wrap thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .table-wrap tbody tr+tr{border-top:1px solid var(--line)}
+  .table-wrap .compact th:first-child{width:auto}
+  .table-wrap tbody th{background:var(--soft);border:0}
+  .table-wrap tbody td{border:0;padding-top:9px;padding-bottom:10px}
+  .cell-label{display:block;font-size:.9rem;font-weight:700;color:var(--accent);margin-bottom:2px}
+}
+@media print{@page{margin:15mm}body{background:white;color:black;font-size:10.5pt}.wrap{width:100%}.hero{background:white;color:black;padding:0 0 12px;border-bottom:2px solid #597972}.hero p{color:black}nav,.skip{display:none}main{padding:0}section{margin:19px 0}h1{font-size:24pt}h2{font-size:16pt}h2,h3{break-after:avoid}.card,tr,.note{break-inside:avoid}.table-wrap{overflow:visible}.table-wrap table{min-width:0}.grid,.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<div class="cover">
-  <div class="wrap">
-    <div class="kicker">客户决策者阅读版 · 产品介绍</div>
-    <h1>制造业多智能体协同平台 · 产品技术文档</h1>
-    <div class="sub">这份文档回答三个问题：这套系统解决什么业务问题，现在能做什么，哪些还不能做。技术细节放在后面，前面先讲业务。</div>
-    <div class="meta">
-      <span><b>文档版本</b> v1.1</span>
-      <span><b>更新日期</b> 2026-12-05</span>
-      <span><b>产品版本</b> API / 页面 2.0.0</span>
-      <span><b>读者</b> 企业负责人 · 业务负责人 · IT 负责人</span>
-    </div>
-  </div>
+<a class="skip" href="#main">跳到正文</a>
+<header class="hero">
+<div class="wrap">
+<p class="kicker">智造协同平台 · 演示版</p>
+<h1>产品技术文档</h1>
+<p class="lead">供产品、业务和实施团队对齐使用。覆盖演示已经做出的功能、数据怎么串起来、哪些动作需要人确认，以及替换成企业真实业务后要验证什么。</p>
 </div>
-<div class="wrap layout">
-<nav class="toc">
-  <div class="t">目录</div>
-  <a href="#s1">1 文档说明</a>
-  <a href="#s2">2 产品是什么</a>
-  <a class="sub" href="#s2-1">2.1 一句话说清</a>
-  <a class="sub" href="#s2-2">2.2 现在是什么状态</a>
-  <a class="sub" href="#s2-3">2.3 它不做什么</a>
-  <a class="sub" href="#s2-4">2.4 基本盘</a>
-  <a href="#s3">3 要解决的三个业务问题</a>
-  <a href="#s4">4 一条异常怎么走完</a>
-  <a href="#s5">5 功能范围</a>
-  <a class="sub" href="#s5-1">5.1 八个协同场景</a>
-  <a class="sub" href="#s5-2">5.2 门户与看板</a>
-  <a class="sub" href="#s5-3">5.3 审批、报告与办公协同</a>
-  <a class="sub" href="#s5-4">5.4 问答与案例检索</a>
-  <a class="sub" href="#s5-5">5.5 外部协议与消息通道</a>
-  <a href="#s6">6 权限与治理</a>
-  <a class="sub" href="#s6-1">6.1 谁在什么位置签字</a>
-  <a class="sub" href="#s6-2">6.2 同一件事，不同岗位看到的不一样</a>
-  <a class="sub" href="#s6-3">6.3 每个数字要能查来源</a>
-  <a class="sub" href="#s6-4">6.4 审计与现场留痕</a>
-  <a href="#s7">7 数据与智能</a>
-  <a class="sub" href="#s7-1">7.1 数据先于智能</a>
-  <a class="sub" href="#s7-2">7.2 大模型放在什么位置</a>
-  <a class="sub" href="#s7-3">7.3 问答与案例检索</a>
-  <a href="#s8">8 部署与接入</a>
-  <a class="sub" href="#s8-1">8.1 三种运行方式</a>
-  <a class="sub" href="#s8-2">8.2 外部系统现状</a>
-  <a class="sub" href="#s8-3">8.3 本机启动</a>
-  <a class="sub" href="#s8-4">8.4 接入顺序</a>
-  <a class="sub" href="#s8-5">8.5 技术栈</a>
-  <a href="#s9">9 当前边界</a>
-  <a href="#s10">10 术语表</a>
+</header>
+<div class="wrap">
+<nav aria-label="目录">
+<a href="#scope">当前范围</a>
+<a href="#scenes">业务场景</a>
+<a href="#functions">功能需求</a>
+<a href="#records">数据与权限</a>
+<a href="#channels">消息渠道</a>
+<a href="#alert-rules">预警规则</a>
+<a href="#remote-actions">手机办理</a>
+<a href="#custom">定制与验收</a>
+<a href="#extensions">扩展业务</a>
 </nav>
-<main>
-
-<h2 id="s1"><span class="no">1</span>文档说明</h2>
-<table>
-  <tr><th style="width:110px">项</th><th>内容</th></tr>
-  <tr><td>文档用途</td><td>让客户决策者完整了解产品能力、边界和接入方式。本文不是开发手册，不展开代码细节。</td></tr>
-  <tr><td>事实来源</td><td>当前仓库代码、README.md、docs/ARCHITECTURE-V2.md、docs/V2-接口文档.md。文中“现在”指 2026-12-05 的代码基线。</td></tr>
-  <tr><td>当前状态</td><td>可在本机或内网跑通的演示平台。业务数据是合成的种子数据，未接入客户真实系统。</td></tr>
-  <tr><td>不写什么</td><td>不写无法核对的客户案例、上线时间和性能数字。没有依据的内容宁可不写。</td></tr>
-</table>
-<div class="warn">
-  <b>先说明一个前提</b>
-  这不是已经上生产的系统。文中说的“能做什么”，指演示环境里已经能做到，不是某家客户已经用出效果。本文第 9 章把当前做不到的部分逐条列出，避免把演示能力当成生产承诺。
+<main id="main">
+<section id="scope">
+<h2>当前范围</h2>
+<div class="grid">
+<article class="card"><h3>场景页面</h3><p>用一条样例订单串起六个场景。可以查数字来源、展开关联记录、查看会签和催料过程。演示访客只读。</p></article>
+<article class="card"><h3>平台功能</h3><p>看板、数据查询、审批确认、报告、制度和案例各有入口。接单评审和客诉场景还可以显示符合岗位权限的预置待办。</p></article>
+<article class="card"><h3>企业使用</h3><p>业务数据为合成样例。真实使用前需对齐企业的数据、岗位、指标、确认规则和消息通道。</p></article>
 </div>
-<p>文中提到的数量，都能在代码或演示环境中核对。涉及外部系统的地方，会明确写“代码有、默认未启用”。</p>
-
-<h2 id="s2"><span class="no">2</span>产品是什么</h2>
-<h3 id="s2-1">2.1 一句话说清</h3>
-<p>它把制造企业里跨部门的异常处理，从“打电话、翻系统、拉群问”改成一条有分工、有签字、有记录的处理链。</p>
-<p>平台由 18 个智能体分工取数、分析和起草材料。人只在需要拍板的位置出现。签完字，系统把决定和依据一起留下。</p>
-<h3 id="s2-2">2.2 现在是什么状态</h3>
-<table>
-  <tr><th style="width:120px">项目</th><th>现状</th></tr>
-  <tr><td>运行方式</td><td>本地 SQLite 或 Docker 单容器即可跑通。也可以接 MySQL、Milvus、Redis，属于可选配置，不是默认启用。</td></tr>
-  <tr><td>业务数据</td><td>合成种子数据，固定随机种子，可重复演示。不对接企业真实业务库。</td></tr>
-  <tr><td>外部系统</td><td>企业微信、飞书、MySQL 的适配代码已经存在，默认不启用。</td></tr>
-  <tr><td>对外演示</td><td>目前没有可公开访问的演示站点。演示需在本机或内网启动。</td></tr>
-  <tr><td>客户案例</td><td>没有生产上线案例。本文不写“某客户已上线”这类内容。</td></tr>
+</section>
+<section id="scenes">
+<h2>六个场景的输入、判断和结果</h2>
+<div class="table-wrap" role="region" aria-label="六个业务场景详情">
+<table role="table" class="compact">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">场景与使用人</th><th scope="col" role="columnheader">看哪些资料</th><th scope="col" role="columnheader">当前演示怎么处理</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">接单评审<br><span class="muted">业务、技术、计划</span></th><td role="cell"><span class="cell-label" aria-hidden="true">看哪些资料</span>订单数量、承诺交期、在库与在制数量、安全库存、采购料期和成本。</td><td role="cell"><span class="cell-label" aria-hidden="true">当前演示怎么处理</span>演示可用量按在库加在制再减安全库存计算。接单评审页展示材料、工时和模具摊销，支持查看来源及评审记录。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">新产品立项<br><span class="muted">研发、工艺</span></th><td role="cell"><span class="cell-label" aria-hidden="true">看哪些资料</span>订单要求、设计和生产用料清单、生产风险、采购周期、试产计划。</td><td role="cell"><span class="cell-label" aria-hidden="true">当前演示怎么处理</span>汇总立项材料和长周期物料，按关键词查找样例案例，展示研发与工艺的会签记录。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">试产评审<br><span class="muted">研发、质量</span></th><td role="cell"><span class="cell-label" aria-hidden="true">看哪些资料</span>良率、过程稳定程度、一次通过率、问题处理数量和检验批。</td><td role="cell"><span class="cell-label" aria-hidden="true">当前演示怎么处理</span>逐项对照门槛。全部达标时判为通过。仅一项未达标且没有未处理的高风险问题时，可有条件通过。其余情况判为暂不通过。样例未单独记录高风险问题标记。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">量产异常与换料<br><span class="muted">制造、质量、研发</span></th><td role="cell"><span class="cell-label" aria-hidden="true">看哪些资料</span>过程监测记录、异常处置记录、换料涉及的工单、库存、在途和订单。</td><td role="cell"><span class="cell-label" aria-hidden="true">当前演示怎么处理</span>查看图上的异常点和会签回放，逐项查换料影响。监测图和处置事件分别取自两组样例记录。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">出货与客诉追溯<br><span class="muted">质量、客服、业务</span></th><td role="cell"><span class="cell-label" aria-hidden="true">看哪些资料</span>客诉单、出货批次、工单、工序、设备、班次和库存。</td><td role="cell"><span class="cell-label" aria-hidden="true">当前演示怎么处理</span>点开批次可逐段回查，查看关联库存和处理时间线。在审批确认入口可查看有权处理的样例客诉待办。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">采购执行<br><span class="muted">采购、计划</span></th><td role="cell"><span class="cell-label" aria-hidden="true">看哪些资料</span>采购单、承诺到料日、生产需料日、交付记录和采购负责人。</td><td role="cell"><span class="cell-label" aria-hidden="true">当前演示怎么处理</span>在该场景中，未交付且承诺到料日晚于需料日时提示缺料。催料待办与逐级上报以样例事件回放。</td></tr>
+</tbody>
 </table>
-<h3 id="s2-3">2.3 它不做什么</h3>
-<ul>
-  <li>不替代 ERP、MES、QMS、WMS。现有系统继续是各自数据的权威源，平台只在上面做协同。</li>
-  <li>不自动审批。复线、交期承诺、来料处置、8D 关闭这些决定，必须由人签字。</li>
-  <li>不在没有数据时编结论。缺数据就标出来，转人工确认。</li>
-</ul>
-<h3 id="s2-4">2.4 基本盘</h3>
-<div class="grid3">
-  <div class="card"><div class="h">18 个智能体</div><div class="d">17 个领域智能体加 1 个办公智能体，按品质、供应链、研发工程、制造、职能等域分工。</div></div>
-  <div class="card"><div class="h">8 个协同场景</div><div class="d">接单评审、停线、来料、客诉、交期、设备、订单变更、过程异常。场景用 YAML 声明，新场景不改代码。</div></div>
-  <div class="card"><div class="h">10 个签字位置</div><div class="d">30 条权限、33 个治理角色：32 个人工岗位角色，另有 1 个系统智能体身份。人工会签缺一不可，智能体不能终批。</div></div>
 </div>
-<p>门户有 31 个岗位、13 个基础屏，另有 6 个生态链场景屏。不同岗位看到的菜单、待办和数据范围不同。</p>
-<p>取数走只读查询，有八道防线。每次查询、审批、通知都留审计记录。数字从哪张表、哪条 SQL 来，能一路查到。</p>
-
-<h2 id="s3"><span class="no">3</span>要解决的三个业务问题</h2>
-<h3>3.1 信息散落</h3>
-<p>订单做到哪一步、异常处理到哪一步，答案常常分散在 ERP、MES、部门群和某个人的电脑里。跨部门同步一次，以天计。</p>
-<p>平台把同一件事的进展放在一个事件页里：谁在处理、查到什么、下一步等谁签字。相关人订阅这个页面，不用反复问。</p>
-<h3>3.2 取数靠人</h3>
-<p>现在的问数方式多是问人、导 Excel、写 SQL。口径不统一，同一条数能问出几个答案。</p>
-<p>平台把常用取数做成预注册查询。查询只读，带表权限和字段脱敏。每个数字附上来源：哪张表、哪条 SQL、命中几行。</p>
-<h3>3.3 跨部门取证靠打电话</h3>
-<p>停线、来料不合格、客诉，难的不是做决定，是把情况凑齐。取证靠人工接力，处理周期就长。</p>
-<p>平台按场景把取证任务分给相关域，并行执行，再汇总成简报、工单和报告草稿。人拿到的是备齐的材料，不是一堆待确认的消息。</p>
-
-<h2 id="s4"><span class="no">4</span>一条异常怎么走完</h2>
-<div class="fig">
-<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
-  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#6b7a8d"/></marker></defs>
-  <rect x="0" y="0" width="1000" height="300" fill="#ffffff"/>
-  <text x="20" y="30" font-size="14" font-weight="700" fill="#1c2430">一件事从发生到关闭</text>
-  <text x="20" y="52" font-size="12" fill="#6b7a8d">系统负责把材料备齐；决定由人做，签字留痕。</text>
-
-  <rect x="20" y="96" width="145" height="86" rx="10" fill="#e3eef8" stroke="#0f4c81"/>
-  <text x="92" y="124" font-size="13.5" font-weight="700" fill="#0f4c81" text-anchor="middle">① 发生</text>
-  <text x="92" y="146" font-size="11.5" fill="#3d4a5c" text-anchor="middle">异常、提问</text>
-  <text x="92" y="164" font-size="11.5" fill="#3d4a5c" text-anchor="middle">或系统预警</text>
-
-  <rect x="185" y="96" width="145" height="86" rx="10" fill="#f5f8fc" stroke="#dde5ee"/>
-  <text x="257" y="124" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="middle">② 分派</text>
-  <text x="257" y="146" font-size="11.5" fill="#3d4a5c" text-anchor="middle">判断属于哪类事</text>
-  <text x="257" y="164" font-size="11.5" fill="#3d4a5c" text-anchor="middle">进入对应场景</text>
-
-  <rect x="350" y="96" width="145" height="86" rx="10" fill="#f5f8fc" stroke="#dde5ee"/>
-  <text x="422" y="124" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="middle">③ 取证</text>
-  <text x="422" y="146" font-size="11.5" fill="#3d4a5c" text-anchor="middle">相关岗位并行</text>
-  <text x="422" y="164" font-size="11.5" fill="#3d4a5c" text-anchor="middle">查数据、找依据</text>
-
-  <rect x="515" y="96" width="145" height="86" rx="10" fill="#f5f8fc" stroke="#dde5ee"/>
-  <text x="587" y="124" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="middle">④ 汇总</text>
-  <text x="587" y="146" font-size="11.5" fill="#3d4a5c" text-anchor="middle">简报、工单</text>
-  <text x="587" y="164" font-size="11.5" fill="#3d4a5c" text-anchor="middle">报告草稿</text>
-
-  <rect x="680" y="96" width="145" height="86" rx="10" fill="#fdf0e3" stroke="#c25e00"/>
-  <text x="752" y="124" font-size="13.5" font-weight="700" fill="#c25e00" text-anchor="middle">⑤ 签字</text>
-  <text x="752" y="146" font-size="11.5" fill="#3d4a5c" text-anchor="middle">人到会签点</text>
-  <text x="752" y="164" font-size="11.5" fill="#3d4a5c" text-anchor="middle">看材料、做决定</text>
-
-  <rect x="845" y="96" width="135" height="86" rx="10" fill="#e6f4ea" stroke="#1a7f37"/>
-  <text x="912" y="124" font-size="13.5" font-weight="700" fill="#1a7f37" text-anchor="middle">⑥ 归档</text>
-  <text x="912" y="146" font-size="11.5" fill="#3d4a5c" text-anchor="middle">报告归档</text>
-  <text x="912" y="164" font-size="11.5" fill="#3d4a5c" text-anchor="middle">现场接收与关闭</text>
-
-  <line x1="165" y1="139" x2="183" y2="139" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#ar)"/>
-  <line x1="330" y1="139" x2="348" y2="139" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#ar)"/>
-  <line x1="495" y1="139" x2="513" y2="139" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#ar)"/>
-  <line x1="660" y1="139" x2="678" y2="139" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#ar)"/>
-  <line x1="825" y1="139" x2="843" y2="139" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#ar)"/>
-
-  <text x="20" y="226" font-size="11.5" fill="#3d4a5c">缺数据时，系统在对应环节标出缺什么，转人工确认；不会用推测补一个数字。</text>
-  <text x="20" y="250" font-size="11.5" fill="#3d4a5c">签字之前，建议只是建议，不能变成决定；签字之后，决定和依据一起进审计记录。</text>
-</svg>
-<div class="cap">图 4-1 一件事的处理过程。不同场景的节点不同，主干一致</div>
+</section>
+<section id="functions">
+<h2>各功能怎么配合</h2>
+<div class="table-wrap" role="region" aria-label="平台功能需求">
+<table role="table" class="compact">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">功能</th><th scope="col" role="columnheader">使用方式与结果</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">工作台和看板</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>按岗位看简报、待办和入口。订单看板可查看准时交付、延期、物料是否齐备，按客户、型号或阶段查明细。制造和质量看板可查设备使用、生产完成、报废和一次通过情况。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">预警与数据查询</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>查看订单临期、缺料、设备告警和过程异常。材料、成品和批次库存可以只读查询。能取到的数字应带口径或来源。取数失败时提示缺失，避免将缺失当成零。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">异常协同</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>从停线、来料异常、客诉、出货风险、设备预警、订单变更或过程异常进入，汇集相关记录。需要拍板时发起审批，记录处置意见与人员分工。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">审批确认</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>有权限的人员可选处置动作、会签、批准或驳回。会签要求按选定动作生成。复线、交期承诺、来料处置、客诉关闭等由指定岗位确认，签名和意见可回查。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">报告中心</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>从查询、工单或预警整理报告，经过送审、审定后按权限派发或导出。区分内部简报与对客报告，对客内容隐藏内部字段。派发需要权限、处理意见和资料来源。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">制度与案例</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>制度查询提供相关条款和出处。案例按权限展示，可申请查看受限内容。资料不足时提示未找到或需要授权。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">办公协同</th><td role="cell"><span class="cell-label" aria-hidden="true">使用方式与结果</span>提供会议室、订餐、预订取消、附件和办公服务申请入口。企业真实资源、审批人和服务规则需按企业设置。</td></tr>
+</tbody>
+</table>
 </div>
-<h3>以停线为例</h3>
-<p>制造现场确认停线后，品质查在制与不良，供应链查物料与替代料，设备查参数与备件。三路结果汇总，系统给出复线建议、影响范围和一份对客口径草稿。</p>
-<p>制造负责人签复线决定，业务经理签对客 ETA。两份签字齐了，报告才能归档，对外话术才能发出。</p>
-<p>如果某个域超时，这一路会标成降级，其他路继续汇总，不阻断整件事。缺数据的部分单独标出来，由人确认。</p>
-
-<h2 id="s5"><span class="no">5</span>功能范围</h2>
-<h3 id="s5-1">5.1 八个协同场景</h3>
-<table>
-  <tr><th style="width:105px">场景</th><th>什么时候用</th><th>系统做什么</th><th>谁签字</th></tr>
-  <tr><td>接单评审</td><td>新单、急单、条件复杂的订单</td><td>汇总产能、物料与工艺可行性，形成评审意见</td><td>业务发起，工程与计划会签，业务经理终批</td></tr>
-  <tr><td>停线应急</td><td>停线、复线</td><td>多域取证，给出复线建议、影响范围和内部简报、对客报告草稿</td><td>制造负责人签复线，业务经理签对客 ETA</td></tr>
-  <tr><td>来料异常</td><td>来料不合格、IQC 拒收</td><td>采购、计划、物控并行取证，生成 SCAR 与处置方案</td><td>来料处置会签，按影响升级终批</td></tr>
-  <tr><td>客诉 8D</td><td>客诉、8D、围堵</td><td>PQE、SQE、工程、业务并行取证，生成 8D 草稿</td><td>8D 关闭、对客回复两道签字</td></tr>
-  <tr><td>交期履约</td><td>发货、交期、ATP、在途</td><td>六域并行取证，计算可承诺量，列出风险订单</td><td>业务经理签交期承诺</td></tr>
-  <tr><td>设备预警</td><td>设备参数异常、维保</td><td>维护、计划窗口、工程参数、备件并行取证</td><td>制造负责人签停机窗口</td></tr>
-  <tr><td>订单变更</td><td>插单、订单提前、急单</td><td>评估产能、物料与交期影响，给出变更方案</td><td>业务经理签变更承诺</td></tr>
-  <tr><td>过程异常</td><td>Cpk 不足、过程越限</td><td>代码计算能力指数，再拉不良分布取证</td><td>质量总监或制造负责人签处置</td></tr>
+</section>
+<section id="records">
+<h2>数据怎样串起来，权限怎样控制</h2>
+<div class="grid">
+<article class="card"><h3>业务资料</h3><p>用订单号、料号、工单号、批次号和设备号关联记录。指标要能说明统计范围、计算条件、时间和明细来源。批次关联缺一段时，要标出断点。</p></article>
+<article class="card"><h3>处理记录</h3><p>业务查询读取原始记录。审批、会签和报告保存各自的处理结果。回查时要能看到谁在什么时候作了什么决定，以及当时依据了哪些资料。</p></article>
+<article class="card"><h3>访问范围</h3><p>后台分别检查业务数据、审批待办和案例的访问权限。待办区分可操作和仅可读。部分访问申请的快捷审批只用于演示，企业使用时须落实审批人。</p></article>
+</div>
+<p class="note"><strong>以客诉为例。</strong> 用出货批次号找到对应工单，再查工序、设备和班次。待办记录处理动作、会签人和意见。对客报告经过审定并按模板隐藏内部字段。</p>
+</section>
+<section id="channels">
+<h2>消息渠道怎么接</h2>
+<p>站内待办保存任务、责任人和处理结果。企业微信、钉钉、飞书和邮件可作为通知和办理入口。各渠道收到的是同一个业务事项，手机与网页上的处理进度要一致。</p>
+<div class="table-wrap" role="region" aria-label="渠道现状和开发项">
+<table class="compact" role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">渠道</th><th scope="col" role="columnheader">当前项目做到哪一步</th><th scope="col" role="columnheader">企业使用时可补什么</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">站内预警与现场看板</th><td role="cell"><span class="cell-label" aria-hidden="true">当前项目做到哪一步</span>已有预警中心。客诉可按责任工段推送至现场看板，支持接收和处置回填。缺料催交有缺口预览、派发、供应商回复和到货确认入口。</td><td role="cell"><span class="cell-label" aria-hidden="true">企业使用时可补什么</span>按本厂班次、工段和业务范围配置责任人，将各渠道的处理结果回到同一张单。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">企业微信</th><td role="cell"><span class="cell-label" aria-hidden="true">当前项目做到哪一步</span>已有应用消息回调、工段群通知和向责任人主动发应用消息的代码。企业侧配置齐备时可接入试用。</td><td role="cell"><span class="cell-label" aria-hidden="true">企业使用时可补什么</span>核对企业成员与平台岗位的对应关系。增加手机端接单、反馈、审批入口以及消息发送失败补发。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">飞书</th><td role="cell"><span class="cell-label" aria-hidden="true">当前项目做到哪一步</span>已有会议室查询、预订与取消的日历对接代码。</td><td role="cell"><span class="cell-label" aria-hidden="true">企业使用时可补什么</span>另行开发面向生产的群提醒、个人待办和消息卡片。根据企业权限开放反馈与确认。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">钉钉</th><td role="cell"><span class="cell-label" aria-hidden="true">当前项目做到哪一步</span>仓库有接入说明和接口设计。</td><td role="cell"><span class="cell-label" aria-hidden="true">企业使用时可补什么</span>开发机器人提醒、企业成员身份对应、待办跳转，并按实际需求加入卡片操作。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">邮件</th><td role="cell"><span class="cell-label" aria-hidden="true">当前项目做到哪一步</span>报告中心已有报告派发与导出入口。自动发送邮件属于后续开发。</td><td role="cell"><span class="cell-label" aria-hidden="true">企业使用时可补什么</span>接入企业邮件服务，设置收件人、发送时间、摘要格式和退信处理。对外邮件按已审定内容发送。</td></tr>
+</tbody>
 </table>
-<p>场景以 YAML 声明在代码仓库里，加载时编译成执行图。新场景等于一份新 YAML 加复用现有节点，不用改业务代码。</p>
-<p>每个节点都有超时和出错处理。一个域超时，只会把这一域标成降级，不会拖住整条链。</p>
-
-<h3 id="s5-2">5.2 门户与看板</h3>
-<p>门户侧边栏分四段。菜单按岗位收敛，同一张看板不同岗位看到的数据范围不同。</p>
-<table>
-  <tr><th style="width:110px">段</th><th>屏</th><th>内容</th></tr>
-  <tr><td>运营视图</td><td>工作台、订单履约看板、制造综合看板、SPC 过程能力看板、预警中心</td><td>按岗位数据范围取数，支持从汇总下钻到明细，字段按角色脱敏；异常预警分级呈现</td></tr>
-  <tr><td>智能协同</td><td>协同问数、企业制度问答、制造案例检索、数据速查、OA 协同</td><td>问数带 SQL 溯源；制度与案例回答带出处；库存只读速查；会议室、订餐等办公事项</td></tr>
-  <tr><td>流程治理</td><td>审批确认中心</td><td>人工会签待办，分“轮到我处理”和“治理域内只读”两类</td></tr>
-  <tr><td>复盘沉淀</td><td>报告中心、帮助中心</td><td>报告审定、归档与导出；平台职责与使用说明</td></tr>
+</div>
+</section>
+<section id="alert-rules">
+<h2>预警规则怎样配置</h2>
+<p>以下为定制设计示例。每条规则需明确取数范围、触发条件、首次通知对象、反馈时限、升级对象、取消条件和可见字段。</p>
+<div class="table-wrap" role="region" aria-label="生产预警配置示例">
+<table class="compact" role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">事件</th><th scope="col" role="columnheader">怎样触发</th><th scope="col" role="columnheader">通知谁和后续处理</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">缺料或到料延期</th><td role="cell"><span class="cell-label" aria-hidden="true">怎样触发</span>未交付物料的最新承诺到料日晚于需料日。接入真实数据后按未到数量、在途数量和受影响工单计算缺口。</td><td role="cell"><span class="cell-label" aria-hidden="true">通知谁和后续处理</span>先发采购员与计划员，带料号、缺口、需料日和关联工单。未按时反馈时升给采购主管。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">停线或设备异常</th><td role="cell"><span class="cell-label" aria-hidden="true">怎样触发</span>收到停线记录，或设备监测值达到工厂设定的阈值。按产线和班次分配处理人。</td><td role="cell"><span class="cell-label" aria-hidden="true">通知谁和后续处理</span>发给当班制造、设备或维修负责人。接单后回填预计恢复时间。复线由有权限的岗位确认。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">关键质量异常</th><td role="cell"><span class="cell-label" aria-hidden="true">怎样触发</span>检验超出约定限值，或收到需要核查的客诉。根据检验批或出货批次定位影响范围。</td><td role="cell"><span class="cell-label" aria-hidden="true">通知谁和后续处理</span>通知质量、工段和仓库。关联留样、检验和库存明细，跟踪隔离、复检及结案意见。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">日常经营简报</th><td role="cell"><span class="cell-label" aria-hidden="true">怎样触发</span>在约定班次或时间统计仍未处理的风险、新增异常和处理结果。</td><td role="cell"><span class="cell-label" aria-hidden="true">通知谁和后续处理</span>按组织和权限给主管、业务负责人及交接班人员发邮件。每条摘要带原单入口。</td></tr>
+</tbody>
 </table>
-<p>另有 6 个生态链场景屏，用一条主线订单串起接单、立项、阶段门、批量与 ECN、出货追溯、采购执行。场景屏首帧都带“演示数据”标识，避免把合成数据当成真实数据。</p>
-<p>审批确认中心分两类：轮到我处理的待办可以动作，治理域内其他人的事项只读。行政人事这类没有治理职责的岗位拿到空队列，不是无权查看。</p>
-
-<h3 id="s5-3">5.3 审批、报告与办公协同</h3>
-<p>报告中心有独立的审定签字位置。报告起草后，先由编制或责任岗位发起审定，再做口径与数据复核，由总经理或质量总监放行。放行前不能对外派发。</p>
-<p>OA 协同覆盖会议室、订餐等事项。高影响操作先让人确认，再执行。</p>
-<p>客诉还会往现场推：系统先判断责任工段，判断顺序是显式工段、产线前缀、批次反查。三层都判不出来就转人工分派，不往可能错的工段推。现场看板上的处置令有“已推送、已接收、已关闭”三个状态，关闭必须填结论。</p>
-
-<h3 id="s5-4">5.4 问答与案例检索</h3>
-<p>制度问答走三层：高频问题先命中固定答案，没命中再做意图判断，再走检索问答。回答必须带出处。</p>
-<p>案例检索先授权再检索，不是先查出来再筛。无权查看的案例统一返回“不存在或不可见”，不泄漏案例是否存在。结论没有引用就不输出；相关度太低直接拒答。导出默认拒绝，对外分享始终拒绝。审计只记查询哈希和过滤条件，不记正文。</p>
-
-<h3 id="s5-5">5.5 外部协议与消息通道</h3>
-<p>平台提供 MCP 和 A2A 两种标准接入方式，外部智能体可以按协议调用平台能力。调用同样走权限、脱敏和审计，不是绕开治理的后门。</p>
-<p>企业微信回调、飞书日历适配的代码已经存在，默认不启用。启用前需要在目标环境做联调和密钥配置。</p>
-
-<h2 id="s6"><span class="no">6</span>权限与治理</h2>
-<h3 id="s6-1">6.1 谁在什么位置签字</h3>
-<p>权限写在 YAML 目录里，不散落在业务代码里。10 个签字位置，每个位置三种动作：发起、会签、终批，共 30 条权限。33 个治理角色，其中 32 个人工岗位角色，另有 1 个系统智能体身份。</p>
-<p>系统智能体只能发起，不能终批。平台启动时会自检，发现智能体持有终批权就直接启动失败。</p>
-<p>会签一人一签，缺一个就不能放行。同一个人不能替多个角色签。未识别的角色或权限一律拒绝，不默认放行。</p>
-<table>
-  <tr><th style="width:120px">类别</th><th>签字位置</th></tr>
-  <tr><td>生产与交付</td><td>复线决策、对客 ETA、交期承诺、停机窗口、接单评审</td></tr>
-  <tr><td>质量</td><td>来料处置、8D 关闭、对客回复、过程异常处置</td></tr>
-  <tr><td>报告</td><td>报告审定与派发</td></tr>
+</div>
+<p class="note">同一订单、工单或批次的同类异常，在未关闭期间汇到原任务。预警规则可设为仅在风险升级、预计时间变化或超过时限时再发消息。原始数据缺少必要的日期或数量时，标明缺项并交给指定人员核实。</p>
+</section>
+<section id="remote-actions">
+<h2>手机端办理和写回怎么做</h2>
+<div class="grid">
+<article class="card"><h3>通知与身份</h3><p>消息仅放经批准可共享的摘要和单据入口。打开页面或点卡片动作时，核对渠道成员与平台账号，并按工厂、部门和岗位检查业务权限。</p></article>
+<article class="card"><h3>接单与反馈</h3><p>可按岗位开放接单、回填预计日期、上传处理记录、会签或驳回。每次操作都核对单据当前状态。重复点击已完成的动作时返回原结果。</p></article>
+<article class="card"><h3>审批与写回</h3><p>交期承诺、复线、放行和对客发布走现有确认要求。需要改采购或生产系统的字段时，按审批结果提交，保存外部单号、处理状态和回执。</p></article>
+</div>
+<p class="note"><strong>发送和执行分别记账。</strong> 消息发送结果、经办人已接收、单据办结、外部系统更新成功是不同状态。发送失败可重试或改走备用渠道。外部更新失败时保留待处理状态，补发前先核对外部是否已更新，避免重复变更。</p>
+</section>
+<section id="custom">
+<h2>定制项与验收办法</h2>
+<div class="table-wrap" role="region" aria-label="企业定制与验收">
+<table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">要定制什么</th><th scope="col" role="columnheader">企业需要确认什么</th><th scope="col" role="columnheader">怎么验收</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">数据接入</th><td role="cell"><span class="cell-label" aria-hidden="true">企业需要确认什么</span>确认订单、仓库、采购、生产和检验数据从哪取，怎样更新，跨系统单号如何对应。</td><td role="cell"><span class="cell-label" aria-hidden="true">怎么验收</span>抽一张订单和一个出货批次，核对各来源的单号、数量、日期和库存记录。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">指标与预警</th><td role="cell"><span class="cell-label" aria-hidden="true">企业需要确认什么</span>确认承诺交期版本、在途数量如何计入、分批到货怎么算、试产门槛和预警提前量。</td><td role="cell"><span class="cell-label" aria-hidden="true">怎么验收</span>用已知样本复算正常、延期、部分到货和数据缺失四类情况，核对结果与解释。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">岗位与审批</th><td role="cell"><span class="cell-label" aria-hidden="true">企业需要确认什么</span>确定工厂、部门和岗位的可见范围，明确各项处置由谁发起、会签、终批及接替。</td><td role="cell"><span class="cell-label" aria-hidden="true">怎么验收</span>用业务、质量、采购和访客分别操作，核对越范围访问、缺少会签和重复提交的处理结果。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">消息与外部写入</th><td role="cell"><span class="cell-label" aria-hidden="true">企业需要确认什么</span>确定通知对象、渠道与升级时限，以及哪些动作需要回写到现有系统。</td><td role="cell"><span class="cell-label" aria-hidden="true">怎么验收</span>选一条缺料事件，核对通知对象和升级记录。模拟重复通知及写回失败，核对任务状态和恢复结果。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">报告与资料</th><td role="cell"><span class="cell-label" aria-hidden="true">企业需要确认什么</span>提供制度版本、案例范围、内部与对客报告模板，约定对外可公开字段。</td><td role="cell"><span class="cell-label" aria-hidden="true">怎么验收</span>抽取一份对客报告，逐条核对引用、数字来源、审定记录和字段范围。</td></tr>
+</tbody>
 </table>
-
-<h3 id="s6-2">6.2 同一件事，不同岗位看到的不一样</h3>
-<p>身份由登录令牌决定，不靠前端传参。前端传的角色只能收窄范围，不能扩宽。传别人的角色会被拒绝。</p>
-<p>看板、下钻、待办、工单详情都按同一套规则判：没令牌 401，没权限 403，跨治理域 404。不会用 200 加空数据掩盖没权限。</p>
-<p>敏感字段按岗位脱敏。客户名称对非对客岗位显示为“客户 A、客户 B”。被脱敏的行同时去掉下钻键，避免只藏名字、还能顺着键查到。</p>
-
-<h3 id="s6-3">6.3 每个数字要能查来源</h3>
-<p>问数走只读查询，八道防线分别管一件事：</p>
-<table>
-  <tr><th style="width:40px">#</th><th>防线</th><th style="width:40px">#</th><th>防线</th></tr>
-  <tr><td>1</td><td>只允许查询，不执行写操作</td><td>5</td><td>敏感字段按角色脱敏</td></tr>
-  <tr><td>2</td><td>拦截一次提交多条语句</td><td>6</td><td>记录 SQL 和命中行，形成溯源</td></tr>
-  <tr><td>3</td><td>解析 SQL，提取涉及的表</td><td>7</td><td>超出范围转人工工单</td></tr>
-  <tr><td>4</td><td>表级权限，未登记的表拒绝</td><td>8</td><td>行数上限加只读账号</td></tr>
+</div>
+</section>
+<section id="extensions">
+<h2>后续可开发的业务功能</h2>
+<div class="table-wrap" role="region" aria-label="进一步开发与验证">
+<table class="compact" role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">扩展方向</th><th scope="col" role="columnheader">需要接入或补充什么</th><th scope="col" role="columnheader">试用时怎么验证</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">跨厂缺料调拨</th><td role="cell"><span class="cell-label" aria-hidden="true">需要接入或补充什么</span>接入各工厂库存和可用量，补充调拨申请、确认、发运和收货记录。</td><td role="cell"><span class="cell-label" aria-hidden="true">试用时怎么验证</span>用一个急缺料号核对可调数量、到厂时间、申请权限与收货结果。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">设备维修与值班</th><td role="cell"><span class="cell-label" aria-hidden="true">需要接入或补充什么</span>接入告警、设备台账、备件库存和值班表，开发派修与交班记录。</td><td role="cell"><span class="cell-label" aria-hidden="true">试用时怎么验证</span>模拟一次夜班停机，核对通知对象、接单时间、维修反馈及复线确认。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">质量隔离与整改</th><td role="cell"><span class="cell-label" aria-hidden="true">需要接入或补充什么</span>关联检验批、库存和已领用工单，设计隔离、复检与供应商整改流程。</td><td role="cell"><span class="cell-label" aria-hidden="true">试用时怎么验证</span>选一个不合格批次，核对受影响库存、欠处理事项和放行记录。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">供应商协同</th><td role="cell"><span class="cell-label" aria-hidden="true">需要接入或补充什么</span>增加供应商反馈入口和单据权限，支持提交预计交期、分批到货及检验附件。</td><td role="cell"><span class="cell-label" aria-hidden="true">试用时怎么验证</span>用两个供应商账号检查彼此的订单隔离，核对供应商回复怎样进入采购待办。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">客户与经营简报</th><td role="cell"><span class="cell-label" aria-hidden="true">需要接入或补充什么</span>按客户、工厂、产线或班次定义报告范围与模板，按订阅名单分发。</td><td role="cell"><span class="cell-label" aria-hidden="true">试用时怎么验证</span>抽检一份客户简报和一份内部简报，核对数字口径和可见字段。</td></tr>
+</tbody>
 </table>
-<p>数字只从 SQL 结果来，不让大模型编。查不到就标“缺数据”，转人工确认。</p>
-
-<h3 id="s6-4">6.4 审计与现场留痕</h3>
-<p>每次大模型调用、SQL 查询、审批、通知都进审计表。审计只追加，不能改。</p>
-<p>案例检索的审计只记主体、动作、命中数、查询哈希和过滤哈希，不记正文。现场推送有自己的状态机，非法流转直接拒绝；重推只刷新内容，不把现场已经推进的状态打回去。</p>
-<p>客诉的现场处置令、接收人、关闭结论都按令牌身份留痕。谁在什么时候接收、写了什么结论，事后能查。</p>
-
-<h2 id="s7"><span class="no">7</span>数据与智能</h2>
-<h3 id="s7-1">7.1 数据先于智能</h3>
-<p>业务库只读。治理数据单独存在 SQLite 治理库里，知识库也有自己的存储。三条路径分开，改一条不会顺带改坏另一条。</p>
-<p>没有数据来源时，系统输出“缺数据”标记，并强制人工确认。缺数据也要人拍板，不能拿推测补一个结论。</p>
-<h3 id="s7-2">7.2 大模型放在什么位置</h3>
-<p>大模型负责理解问题、做分类、起草材料和汇总。审批、通知、升级、状态流转这些动作，永远不由大模型触发。</p>
-<p>大模型是可选项。不配模型也能跑：路由走规则，结论用模板，界面显式标“降级”。数字仍然取自 SQL。</p>
-<p>涉及 BOM、价格、客户等敏感数据时，推理优先放在本地。外部接口只用于脱敏后的非敏感场景。</p>
-<h3 id="s7-3">7.3 问答与案例检索</h3>
-<p>制度问答先用高频问题挡一层，再走意图判断和检索。每条结论都带出处。案例检索的引用要过版本校验，版本不一致就丢弃。</p>
-<p>向量检索后端可以换，内存、ChromaDB、Milvus 都能接。Redis 用于会话、结果缓存和限流，连不上就自动降级为无缓存。</p>
-
-<h2 id="s8"><span class="no">8</span>部署与接入</h2>
-<h3 id="s8-1">8.1 三种运行方式</h3>
-<table>
-  <tr><th style="width:110px">方式</th><th>业务库</th><th>治理库</th><th>向量库</th><th>缓存</th><th>适用</th></tr>
-  <tr><td>本地开发</td><td>SQLite</td><td>同一 SQLite 文件</td><td>本地向量库，可接 Milvus</td><td>无，自动降级</td><td>跑通流程、做演示、跑测试</td></tr>
-  <tr><td>Docker 单容器</td><td>SQLite 数据卷</td><td>同一 SQLite 文件</td><td>同上</td><td>同上</td><td>内网演示</td></tr>
-  <tr><td>中间件栈</td><td>MySQL 8.0</td><td>仍为 SQLite</td><td>Milvus</td><td>Redis 7</td><td>单实例试运行</td></tr>
-</table>
-<p>治理库目前固定为 SQLite 单文件，不跟业务库一起切 MySQL。多实例部署前要先改这一块，否则会签和工单数据无法在多副本间共享。</p>
-
-<h3 id="s8-2">8.2 外部系统现状</h3>
-<table>
-  <tr><th style="width:120px">系统</th><th>代码状态</th><th>默认状态</th><th>说明</th></tr>
-  <tr><td>企业微信</td><td>回调验签、消息解密、审批卡片已有</td><td>未启用</td><td>需要配置企业应用凭据，并在目标网络验证回调</td></tr>
-  <tr><td>飞书</td><td>日历适配已有</td><td>未启用</td><td>需要用目标租户做联调</td></tr>
-  <tr><td>MySQL</td><td>业务库适配已有</td><td>未启用</td><td>默认用 SQLite，切 MySQL 属于配置切换</td></tr>
-  <tr><td>公共演示站</td><td>无</td><td>无</td><td>当前只能在本机或内网启动演示</td></tr>
-</table>
-
-<h3 id="s8-3">8.3 本机启动</h3>
-<pre><code>git clone https://github.com/Hulk-Zhao/mfg-agent-platform.git
-cd mfg-agent-platform
-cp .env.example .env
-uv sync
-uv run python -m mfg_agents.common.init_db
-uv run uvicorn mfg_agents.v2.demo.api:app --port 8004
-# 打开 http://127.0.0.1:8004/demo-ui/
-# 默认账号 admin / 123，输入图形验证码后选择岗位进入</code></pre>
-<p>大模型配置可以全部留空，平台会走离线降级，流程仍然能跑通。登录守卫默认开启；本地演示可以用环境变量关闭，关闭后只需选岗位。</p>
-
-<h3 id="s8-4">8.4 接入顺序</h3>
+</div>
 <ol>
-  <li>开只读账号或查询接口。先不动现有系统，拿到能查的数据。</li>
-  <li>做字段和编码映射。物料、客户、供应商、设备、工单这些对象，各系统叫法不同，要先对上。</li>
-  <li>配角色和数据范围。谁能看什么、谁能签什么，按企业实际岗位配置。</li>
-  <li>选一段链路试跑。挑高频、数据相对完整的一段，端到端走通。</li>
-  <li>一段稳了再扩下一段。不从全厂上线开始。</li>
+<li><strong>先接一条通知。</strong> 选一种事件、一个工段和企业常用的一个渠道，核对触发、收件人与告警来源。</li>
+<li><strong>再开放手机办理。</strong> 验证接单、回填、逾期升级和审批。用非责任人、离岗人员、重复点击及单据已关闭等情况验证拦截。</li>
+<li><strong>最后接外部写回。</strong> 先限定单据类型和可写字段，验证成功回执、超时重试和人工补办，再扩展到其他业务。</li>
 </ol>
-<p>周期要看系统数量、数据质量和接口配合。摸底完成后再给准确计划，本文不写固定工期。</p>
-
-<h3 id="s8-5">8.5 技术栈</h3>
-<table>
-  <tr><th style="width:120px">层</th><th>选型</th><th>说明</th></tr>
-  <tr><td>语言与运行时</td><td>Python 3.11+</td><td>CI 跑 3.11、3.12、3.13 三个版本</td></tr>
-  <tr><td>Web 框架</td><td>FastAPI + uvicorn</td><td>统一接口和 SSE 事件流</td></tr>
-  <tr><td>编排</td><td>LangGraph 状态图</td><td>YAML 场景加载时编译成子图</td></tr>
-  <tr><td>业务数据</td><td>SQLAlchemy + SQLite / MySQL</td><td>本地默认 SQLite，生产可切 MySQL</td></tr>
-  <tr><td>治理数据</td><td>sqlite3</td><td>固定 SQLite，多实例前需要改造</td></tr>
-  <tr><td>向量检索</td><td>内存 / ChromaDB / Milvus</td><td>按配置切换，不改业务代码</td></tr>
-  <tr><td>缓存</td><td>Redis 7（可选）</td><td>连接失败自动降级</td></tr>
-  <tr><td>大模型</td><td>可插拔对话模型</td><td>本地 Ollama、兼容 OpenAI 的网关，或留空离线</td></tr>
-  <tr><td>前端</td><td>原生 HTML / CSS / JS</td><td>零构建，挂在 FastAPI 上</td></tr>
-  <tr><td>协议</td><td>MCP / A2A</td><td>治理链与 HTTP 接口同一套</td></tr>
-</table>
-
-<h2 id="s9"><span class="no">9</span>当前边界</h2>
-<p>下面这张表是上线前要逐条关闭的清单，不是缺陷隐瞒。对外正式提供前，至少要先把登录、治理库、数据范围和外部系统联调这几项处理掉。</p>
-<table>
-  <tr><th style="width:130px">事项</th><th>现状</th><th>对客户的影响</th></tr>
-  <tr><td>产品定位</td><td>演示平台，未生产上线</td><td>不能直接承载真实业务决策</td></tr>
-  <tr><td>客户案例</td><td>没有</td><td>无法提供同行上线案例和成效数据</td></tr>
-  <tr><td>业务数据</td><td>合成种子数据</td><td>演示结果不代表真实工厂的产量、良率或交期</td></tr>
-  <tr><td>登录</td><td>演示账号 admin/123 加图形验证码，再选岗位</td><td>不是企业 SSO；正式对外前必须替换</td></tr>
-  <tr><td>治理库</td><td>SQLite 单文件</td><td>多实例部署不可用</td></tr>
-  <tr><td>会签并发</td><td>进程内锁串行化</td><td>多副本下会签并发有风险</td></tr>
-  <tr><td>数据范围</td><td>角色维度，没有组织或产线的行级范围</td><td>同一张看板内无法按辖区过滤</td></tr>
-  <tr><td>待办归属</td><td>缺行级组织过滤，历史工单可能进无主池</td><td>同槽位内按组织分派不完整</td></tr>
-  <tr><td>A2A 任务</td><td>进程内保留 1 小时</td><td>外部智能体的长任务查询受限</td></tr>
-  <tr><td>企业微信回调</td><td>缺重放防护</td><td>正式暴露到公网前需要补</td></tr>
-  <tr><td>外部系统</td><td>代码有，默认未启用</td><td>未做客户环境联调，不能视为已接通</td></tr>
-  <tr><td>性能数据</td><td>没有生产压测</td><td>本文不承诺时延、吞吐和并发数</td></tr>
-  <tr><td>公共演示</td><td>没有可公开访问的站点</td><td>演示需本机或内网启动</td></tr>
-</table>
-
-<h2 id="s10"><span class="no">10</span>术语表</h2>
-<table>
-  <tr><th style="width:130px">术语</th><th>含义</th></tr>
-  <tr><td>智能体</td><td>按领域分工的执行单元，负责取数、分析、起草材料，不负责审批。</td></tr>
-  <tr><td>场景</td><td>一类业务问题的处理流程，比如停线、来料异常、客诉。用 YAML 声明。</td></tr>
-  <tr><td>会签</td><td>多个角色分别签字，缺一个就不能放行。一人一签，不能代签。</td></tr>
-  <tr><td>终批</td><td>会签齐备后的最终放行。智能体不能持有终批权。</td></tr>
-  <tr><td>溯源</td><td>数字来自哪张表、哪条 SQL、命中几行。可按记录回查。</td></tr>
-  <tr><td>缺数据</td><td>当前没有可用来源的显式标记，替代“编一个结论”。</td></tr>
-  <tr><td>降级</td><td>某个依赖不可用时，流程继续跑，但明确标出哪一段不是正常状态。</td></tr>
-  <tr><td>ATP</td><td>可承诺量。结合库存、在制、采购到货和产能，算出还能答应客户多少。</td></tr>
-  <tr><td>8D</td><td>客诉处理的一套固定步骤，从围堵、根因到纠正措施和结案。</td></tr>
-  <tr><td>SPC / Cpk</td><td>过程统计控制与过程能力指数。由代码计算，不经过大模型。</td></tr>
-</table>
-<div class="footer">
-  <p>制造业多智能体协同平台 · 产品技术文档 v1.1 · 2026-12-05 · 以当前代码基线为准。文中能力是演示环境已做到的部分，不代表客户生产上线效果。</p>
-</div>
+</section>
 </main>
+<footer class="footer">智造协同平台 · 演示版产品资料</footer>
 </div>
 </body>
 </html>

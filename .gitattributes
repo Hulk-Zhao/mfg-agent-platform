@@ -7,6 +7,9 @@
 # 默认：文本文件按 Git 判定归一化
 * text=auto
 
+# 演示生成器固定写 LF；字节可复现测试不受 Windows autocrlf 影响
+data/demo_storyline/*.jsonl text eol=lf
+
 # Shell 脚本必须 LF（容器内执行）
 *.sh text eol=lf
 

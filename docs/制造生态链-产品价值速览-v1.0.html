@@ -1,229 +1,155 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>制造生态链 · 产品价值速览（高管版）</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品价值速览 · 智造协同平台</title>
 <style>
-  :root{
-    --ink:#1c2430; --ink-2:#3d4a5c; --ink-3:#6b7a8d;
-    --line:#dde5ee; --bg:#ffffff; --bg-soft:#f5f8fc; --bg-soft2:#eef3f9;
-    --brand:#0f4c81; --brand-soft:#e3eef8; --accent:#c25e00; --accent-soft:#fdf0e3;
-    --ok:#1a7f37; --ok-soft:#e6f4ea; --warn:#9a6700; --warn-soft:#fff8e6;
-    --crit:#b42318; --crit-soft:#fdecea; --purple:#5b3df5; --purple-soft:#efeafd;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
-    font-size:15.5px;line-height:1.85;}
-  .cover{background:linear-gradient(135deg,#eaf2fa 0%,#f7fafd 60%,#ffffff 100%);
-    border-bottom:1px solid var(--line);padding:60px 32px 44px;}
-  .wrap{max-width:980px;margin:0 auto;padding:0 24px;}
-  .cover .kicker{color:var(--brand);font-weight:600;letter-spacing:.14em;font-size:13px;}
-  .cover h1{font-size:34px;margin:12px 0 10px;line-height:1.3;}
-  .cover .sub{color:var(--ink-2);font-size:17px;max-width:790px;}
-  .meta{margin-top:24px;font-size:13px;color:var(--ink-3);}
-  .meta b{color:var(--ink-2);font-weight:600;}
-  main{padding:36px 0 70px;}
-  h2{font-size:21px;margin:52px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--brand-soft);}
-  h2 .no{color:var(--brand);font-size:14px;vertical-align:2px;margin-right:8px;font-weight:700;}
-  p{margin:9px 0;}
-  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
-  th{background:var(--bg-soft2);text-align:left;padding:9px 12px;border:1px solid var(--line);font-weight:600;}
-  td{padding:9px 12px;border:1px solid var(--line);vertical-align:top;}
-  tr:nth-child(even) td{background:#fafcfe;}
-  .big{font-size:19px;line-height:1.7;font-weight:600;color:var(--brand);margin:14px 0;}
-  .note,.warn,.crit{border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14.5px;}
-  .note{background:var(--brand-soft);border-left:4px solid var(--brand);}
-  .warn{background:var(--warn-soft);border-left:4px solid var(--warn);}
-  .crit{background:var(--crit-soft);border-left:4px solid var(--crit);}
-  .note b,.warn b,.crit b{display:block;margin-bottom:2px;}
-  .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
-  .vs .col{border-radius:10px;padding:14px 18px;border:1px solid var(--line);background:var(--bg-soft);}
-  .vs .col.no{background:var(--bg-soft2);}
-  .vs .h{font-weight:700;font-size:15px;margin-bottom:8px;}
-  .vs .yes .h{color:var(--ok);}
-  .vs .no .h{color:var(--ink-3);}
-  .vs ul{margin:0;padding-left:20px;}
-  .vs li{margin:5px 0;font-size:14px;}
-  .fig{margin:18px 0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;}
-  .fig .cap{font-size:12.5px;color:var(--ink-3);text-align:center;margin-top:8px;}
-  ul,ol{margin:8px 0;padding-left:24px;}
-  li{margin:4px 0;}
-  .qa{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0;background:var(--bg-soft);}
-  .qa .q{font-weight:700;margin-bottom:4px;}
-  .footer{margin-top:60px;padding:18px 0 40px;border-top:1px solid var(--line);
-    color:var(--ink-3);font-size:12.5px;}
-  @media (max-width:820px){.vs{grid-template-columns:1fr;}}
-  @media print{nav{display:none;}}
+:root{color-scheme:light;--ink:#132827;--muted:#405958;--accent:#006459;--soft:#e8f4ee;--line:#ceded7;--paper:#fff;--bg:#f4f7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+a{color:var(--accent);text-underline-offset:.23em}
+a:focus-visible{outline:3px solid #b34f11;outline-offset:4px}
+.skip{position:absolute;top:8px;left:12px;padding:.4rem .8rem;background:white;transform:translateY(-180%)}
+.skip:focus{transform:none}
+.wrap{width:min(100% - 48px,1080px);margin-inline:auto}
+.hero{background:#102e2b;color:#fff;padding:48px 0 42px;border-bottom:5px solid #62ba9e}
+.hero p{color:#e0eee9}
+.kicker{font-size:.9rem;margin:0 0 10px}
+h1,h2,h3{line-height:1.35;margin:0;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.35rem)}
+h2{font-size:clamp(1.4rem,3.1vw,1.9rem);margin-bottom:16px}
+h3{font-size:1.1rem;margin-bottom:7px}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+.lead{max-width:50em;font-size:1.08rem;margin:15px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;padding:17px 0;border-bottom:1px solid var(--line)}
+nav a{font-weight:600;padding-block:4px}
+main{padding:8px 0 24px}
+section{margin:32px 0;scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card,.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.card{padding:17px 19px}
+.card p,.muted{color:var(--muted)}
+.note{background:var(--soft);border-left:4px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;margin-top:15px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{vertical-align:top;padding:12px 15px;border-bottom:1px solid var(--line)}
+thead th{background:var(--soft);color:#183b35}
+tbody th{font-weight:700}
+tbody tr:last-child>*{border-bottom:0}
+.compact th:first-child{width:20%}
+ul,ol{margin:0;padding-left:1.55em}
+li+li{margin-top:7px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding-left:0;list-style:none}
+.flow li+li{margin-top:0}
+.footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:.92rem}
+code{font:inherit;font-size:.88em;background:#eef4f0;padding:2px 4px;overflow-wrap:anywhere}
+@media(max-width:720px){.wrap{width:calc(100% - 30px)}.hero{padding:30px 0 28px}.grid,.flow{grid-template-columns:1fr}.card{padding:14px 15px}section{margin:26px 0}.table-wrap table{min-width:34rem}}
+@media print{@page{margin:15mm}body{background:white;color:black;font-size:10.5pt}.wrap{width:100%}.hero{background:white;color:black;padding:0 0 12px;border-bottom:2px solid #597972}.hero p{color:black}nav,.skip{display:none}main{padding:0}section{margin:19px 0}h1{font-size:24pt}h2{font-size:16pt}h2,h3{break-after:avoid}.card,tr,.note{break-inside:avoid}.table-wrap{overflow:visible}.table-wrap table{min-width:0}.grid,.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<div class="cover">
-  <div class="wrap">
-    <div class="kicker">高管速览 · 十分钟版</div>
-    <h1>制造生态链：把断掉的协同接起来</h1>
-    <div class="sub">这份材料只讲业务：今天哪里卡、这套系统能做什么、现在做到哪一步。技术细节另有一份《产品技术文档》，这里不展开。</div>
-    <div class="meta">
-      <span><b>版本</b> v1.2 · 2026-12-05</span>
-      <span><b>读者</b> 制造企业决策者：总经理 / COO / CIO / 业务域负责人</span>
-      <span><b>体验方式</b> 本地或内网演示，合成数据，可亲手操作</span>
-    </div>
-  </div>
+<a class="skip" href="#main">跳到正文</a>
+<header class="hero">
+<div class="wrap">
+<p class="kicker">智造协同平台 · 演示版</p>
+<h1>产品价值速览</h1>
+<p class="lead">把订单、库存、生产和质量记录放到同一件事上看。遇到缺料、延期或客诉时，各部门能用同一份依据讨论，知道当前进度和下一步该找谁。</p>
 </div>
-<div class="wrap main">
-
-<h2><span class="no">1</span>一句话说清</h2>
-<p class="big">一张订单从接单到出货，跨部门的信息不再靠人搬；异常处理不再靠层层打电话。需要人拍板的地方，材料先备齐，签完字，系统把决定和依据一起留下。</p>
-<p>这套系统不换掉现有的 ERP、MES、QMS、WMS，而是在这些系统上面加一层协同。现有系统继续管自己的数据，平台负责把同一件事的相关人、数据和决定放在一个页面上。</p>
-
-<h2><span class="no">2</span>今天卡在哪</h2>
-<p>不用讲概念，看每天都在发生的事。</p>
-<table>
-  <tr><th style="width:150px">场景</th><th>今天的做法</th><th>代价</th></tr>
-  <tr><td>对客承诺交期</td><td>销售问计划，计划问车间，车间说差不多</td><td>承诺没底，加急靠人情，延期了才知道</td></tr>
-  <tr><td>来料不合格</td><td>品质开单，采购催供应商，计划改排，信息分散在三处</td><td>处置慢，停线风险高，谁答应了什么说不清</td></tr>
-  <tr><td>客诉处理</td><td>客诉单转到质量，批次靠翻记录本，回复靠人凑</td><td>客户等回复，8D 一拖再拖</td></tr>
-  <tr><td>停线与设备异常</td><td>班组上报，各部门来问进度，电话和群里反复说</td><td>围着问题的人多，能解决问题的人被问住</td></tr>
-  <tr><td>订单变更</td><td>计划员用 Excel 翻订单和在制，几天才能说清影响面</td><td>该停的没停，该切的没切，错料和返工</td></tr>
-  <tr><td>现场信息传递</td><td>一个异常从班组到主管到经理，靠口头一层层转</td><td>到能拍板的人手里时，事实已经变形</td></tr>
-</table>
-<div class="warn">
-  <b>最贵的一种浪费：一群人围着问题，却没人能往下推进</b>
-  异常一发生，计划来问进度，销售来问能不能按时交，品质来问影响范围，领导来问处理得怎么样。真正能解决问题的人，一半时间花在回答各路询问上。这不是谁的态度问题，是信息不通：大家看不见同一份事实，就只能围着当事人问。
+</header>
+<div class="wrap">
+<nav aria-label="目录">
+<a href="#problems">解决什么问题</a>
+<a href="#scenes">六个业务场景</a>
+<a href="#example">一张订单怎么看</a>
+<a href="#notifications">主动预警</a>
+<a href="#mobile-actions">手机办理</a>
+<a href="#custom">定制项</a>
+<a href="#growth">更多业务</a>
+<a href="#measure">怎么量价值</a>
+</nav>
+<main id="main">
+<section id="problems">
+<h2>工厂里，哪些事能少来回确认</h2>
+<div class="grid">
+<article class="card"><h3>业务承诺交期前</h3><p>在同一页看订单数量、可用量、供应商料期和成本构成，给客户回复前先弄清楚缺什么、什么时候能补上。</p></article>
+<article class="card"><h3>采购和制造盯缺料时</h3><p>把供应商承诺到料日和生产需要用料的日期放在一起，先找出有风险的物料，再看由谁跟进。</p></article>
+<article class="card"><h3>质量和客服处理客诉时</h3><p>沿出货批次找工单、工序、设备、班次和相关库存，让调查、处置与对客回复有共同依据。</p></article>
 </div>
-<p>链路接上之后，形态会变成：异常一发生，影响范围、当前处置、下一步等谁签字都挂在同一个事件页上，相关人订阅即可，不用反复问。该会签的人材料送到手上，不该打扰的人不再被打扰。</p>
-
-<h2><span class="no">3</span>是什么，不是什么</h2>
-<div class="vs">
-  <div class="col yes">
-    <div class="h">这件事是</div>
-    <ul>
-      <li>在现有系统之上加一层协同，让数据按约定自动到位</li>
-      <li>每个决策点自动送到该决策的人手上，材料先备齐</li>
-      <li>每个数字都能回答“从哪张表、哪条 SQL、哪几行来的”</li>
-      <li>先从最痛的一段链路跑起来，再一段段接</li>
-    </ul>
-  </div>
-  <div class="col no">
-    <div class="h">这件事不是</div>
-    <ul>
-      <li>不是再买一套 ERP、MES 或大屏，现有系统继续当权威源</li>
-      <li>不是无人审批，审批、承诺、放行永远由人签字</li>
-      <li>不是全厂一次性上线，不从“全面替换”开始</li>
-      <li>不是让 AI 编数字，算不出来就明说缺数据</li>
-    </ul>
-  </div>
+</section>
+<section id="scenes">
+<h2>现在能演示的六个业务场景</h2>
+<div class="grid">
+<article class="card"><h3>接单评审</h3><p>把订单、可用量、料期和报价依据放在一起，供业务、技术和计划一起判断。</p></article>
+<article class="card"><h3>新产品立项</h3><p>汇总用料清单、试产计划、生产风险和过去的类似问题，提前找出采购周期长的物料。</p></article>
+<article class="card"><h3>试产评审</h3><p>按阶段查看良率、一次通过率、过程是否稳定、问题处理进度，判断能否进入下一阶段。</p></article>
+<article class="card"><h3>量产异常与换料</h3><p>查看异常记录，点开受换料影响的在制工单、库存批次、在途批次和未发订单。</p></article>
+<article class="card"><h3>出货与客诉追溯</h3><p>从客诉关联的出货批次往回查，查看相关库存、处理过程和各岗位的确认记录。</p></article>
+<article class="card"><h3>采购执行</h3><p>查看到料承诺和缺料预警，回看催料待办怎样产生、延期后交给谁继续处理。</p></article>
 </div>
-
-<h2><span class="no">4</span>一条异常怎么走完</h2>
-<div class="fig">
-<svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
-  <defs><marker id="arv" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#6b7a8d"/></marker></defs>
-  <rect x="0" y="0" width="1000" height="250" fill="#ffffff"/>
-  <text x="20" y="28" font-size="14" font-weight="700" fill="#1c2430">一件事从发生到关闭</text>
-  <text x="20" y="50" font-size="12" fill="#6b7a8d">系统负责把材料备齐；决定由人做，签字留痕。</text>
-
-  <rect x="18" y="88" width="172" height="82" rx="10" fill="#e3eef8" stroke="#0f4c81"/>
-  <text x="104" y="116" font-size="13.5" font-weight="700" fill="#0f4c81" text-anchor="middle">① 事情发生</text>
-  <text x="104" y="138" font-size="11.5" fill="#3d4a5c" text-anchor="middle">异常、提问或预警</text>
-  <text x="104" y="156" font-size="11.5" fill="#3d4a5c" text-anchor="middle">进入同一件事</text>
-
-  <rect x="210" y="88" width="172" height="82" rx="10" fill="#f5f8fc" stroke="#dde5ee"/>
-  <text x="296" y="116" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="middle">② 系统分派</text>
-  <text x="296" y="138" font-size="11.5" fill="#3d4a5c" text-anchor="middle">判断属于哪类事</text>
-  <text x="296" y="156" font-size="11.5" fill="#3d4a5c" text-anchor="middle">把任务分给相关域</text>
-
-  <rect x="402" y="88" width="172" height="82" rx="10" fill="#f5f8fc" stroke="#dde5ee"/>
-  <text x="488" y="116" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="middle">③ 多域取证</text>
-  <text x="488" y="138" font-size="11.5" fill="#3d4a5c" text-anchor="middle">品质、供应链、设备</text>
-  <text x="488" y="156" font-size="11.5" fill="#3d4a5c" text-anchor="middle">同时查数据、找依据</text>
-
-  <rect x="594" y="88" width="172" height="82" rx="10" fill="#fdf0e3" stroke="#c25e00"/>
-  <text x="680" y="116" font-size="13.5" font-weight="700" fill="#c25e00" text-anchor="middle">④ 人签字</text>
-  <text x="680" y="138" font-size="11.5" fill="#3d4a5c" text-anchor="middle">材料备齐送到会签人</text>
-  <text x="680" y="156" font-size="11.5" fill="#3d4a5c" text-anchor="middle">一人一签，缺一不可</text>
-
-  <rect x="786" y="88" width="192" height="82" rx="10" fill="#e6f4ea" stroke="#1a7f37"/>
-  <text x="882" y="116" font-size="13.5" font-weight="700" fill="#1a7f37" text-anchor="middle">⑤ 归档与现场关闭</text>
-  <text x="882" y="138" font-size="11.5" fill="#3d4a5c" text-anchor="middle">报告归档，处置令推到工段</text>
-  <text x="882" y="156" font-size="11.5" fill="#3d4a5c" text-anchor="middle">接收、结论都留痕</text>
-
-  <line x1="190" y1="129" x2="208" y2="129" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#arv)"/>
-  <line x1="382" y1="129" x2="400" y2="129" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#arv)"/>
-  <line x1="574" y1="129" x2="592" y2="129" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#arv)"/>
-  <line x1="766" y1="129" x2="784" y2="129" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#arv)"/>
-
-  <text x="20" y="208" font-size="11.5" fill="#3d4a5c">以停线为例：制造确认停线，品质查在制与不良，供应链查物料与替代料，设备查参数与备件。</text>
-  <text x="20" y="230" font-size="11.5" fill="#3d4a5c">汇总后给出复线建议和对客口径草稿；制造负责人签复线，业务经理签对客 ETA。</text>
-</svg>
-<div class="cap">图：系统把取证和材料准备接过去，把决定留给该拍板的人</div>
-</div>
-<p>每一步都有记录。谁在什么时候查到什么、签了什么、依据是什么，事后能查。缺数据的环节会单独标出来，转人工确认，不会用推测补一个数字。</p>
-
-<h2><span class="no">5</span>用了之后，哪些事会变</h2>
-<p>下面说的是系统能力，不是已经发生的客户成效。效果要用贵司自己的基线在试点里测；没有基线，不做承诺。</p>
-<table>
-  <tr><th style="width:105px">对谁</th><th>今天的做法</th><th>平台上会变成什么</th><th>前提</th></tr>
-  <tr><td>销售</td><td>承诺交期靠问计划、问车间</td><td>接单评审材料自动汇总，交期承诺有库存、产能、物料依据</td><td>相关数据源接上，库存与排产口径统一</td></tr>
-  <tr><td>质量</td><td>客诉、来料异常分散在不同表单和群里</td><td>客诉 8D、来料处置有统一工单和会签，回复口径可追溯</td><td>批次与检验数据完整</td></tr>
-  <tr><td>采购</td><td>催料靠记性，供应商承诺散在邮件和微信</td><td>来料异常和缺料进入同一事件链，处置和会签有记录</td><td>供应商交期与到货数据接上</td></tr>
-  <tr><td>制造</td><td>停线、设备、质量异常各看各的系统</td><td>异常汇总到一个事件页，影响范围和处置动作一起呈现</td><td>设备与工单数据接上</td></tr>
-  <tr><td>计划</td><td>订单变更用 Excel 翻在制，影响面说不清</td><td>变更影响由系统汇总，交期与产能影响一并给出</td><td>BOM、在制、工单数据准确</td></tr>
-  <tr><td>管理层</td><td>一个问题要听几个部门分别汇报</td><td>一个订单的状态、风险、责任人一屏看完，数字能点开看来源</td><td>关键数据源接入，口径先定</td></tr>
-  <tr><td>现场</td><td>处置指令靠电话和群里喊</td><td>处置令推到工段看板，现场接收和关闭都留痕</td><td>工段与现场群配置好</td></tr>
-</table>
-<div class="note">
-  <b>一个诚实的边界</b>
-  这些变化依赖数据。批次追溯要有批次记录，ATP 要有库存和在制，供应商准交要有到货记录。数据不完整的地方，系统会标“缺数据”，不会假装算得出来。
-</div>
-
-<h2><span class="no">6</span>现在是什么状态</h2>
-<p>当前是一个可以在本机或内网跑通的演示平台，不是已经上生产的系统。业务数据是合成的种子数据，不接企业真实系统。企业微信、飞书、MySQL 的适配代码已经有了，默认不启用。目前也没有可公开访问的演示站点。</p>
-<table>
-  <tr><th style="width:150px">已经做到</th><th>说明</th></tr>
-  <tr><td>18 个智能体</td><td>17 个领域智能体加 1 个办公智能体，按域分工取证和起草</td></tr>
-  <tr><td>8 个协同场景</td><td>接单评审、停线、来料、客诉、交期、设备、订单变更、过程异常</td></tr>
-  <tr><td>10 个签字位置</td><td>30 条权限、33 个治理角色（32 个人工岗位 + 1 个系统智能体身份）；会签缺一不可</td></tr>
-  <tr><td>门户与看板</td><td>31 个岗位、13 个基础屏，另有 6 个生态链场景屏；按岗位收敛菜单和数据</td></tr>
-  <tr><td>取数与审计</td><td>只读查询，八道防线；数字带来源；查询、审批、通知留审计</td></tr>
-  <tr><td>演示主线</td><td>一条主线订单串起接单、立项、阶段门、批量与 ECN、出货追溯、采购执行</td></tr>
-</table>
-<div class="crit">
-  <b>不能拿它做什么</b>
-  不能直接当生产系统用，不能接上真实数据就宣布上线，也不能拿演示结果当客户成效。登录目前是演示账号加图形验证码再选岗位，不是企业 SSO；治理库还是单文件 SQLite，多实例部署要先改造；数据范围只做到角色级，还没有按组织或产线过滤。完整清单见《产品技术文档》第 9 章。
-</div>
-
-<h2><span class="no">7</span>怎么开始</h2>
-<ol>
-  <li><b>先看演示。</b>用各位自己的岗位登录，亲手走一遍接单评审、停线处理、客诉追溯。演示数据是合成的，看完再决定要不要往下谈。</li>
-  <li><b>再盘数据。</b>双方一起盘系统家底：哪些数据在哪、谁说了算、现在的基线是多少。产出是一张数据地图和一份适配清单。</li>
-  <li><b>选一段试跑。</b>挑高频、痛点直接、数据相对完整的一段链路，端到端跑通，让业务部门真用起来。</li>
-  <li><b>一段稳了再接下一段。</b>从厂内走到供应商和客户。每一步都留退出条件：用不起来就停，不硬推。</li>
+<p class="note"><strong>当前是演示版。</strong> 六个场景使用样例数据，访客可以点开明细和指标来源，会签与催料过程主要通过回放展示。平台另有按岗位使用的看板、审批确认、报告和制度查询入口。</p>
+</section>
+<section id="example">
+<h2>用一张样例订单看交期风险</h2>
+<ol class="flow" role="list">
+<li class="card"><h3>先核对可用量</h3><p>样例订单要 5,000 片。按演示中的计算，可用量是 3,700 片，距离需求还差 1,300 片。</p></li>
+<li class="card"><h3>再核对到料日</h3><p>采购场景还有一笔晚于生产需料日的采购单。点开可核对承诺到料日、需料日和待跟进的数量。</p></li>
+<li class="card"><h3>最后确认怎样回复</h3><p>业务、计划和采购可以据此讨论补料时间和能承诺的日期。正式回复由有权岗位确认。</p></li>
 </ol>
-<p>周期取决于系统数量、数据质量和接口配合。摸底完成后再给准确计划。摸底之前，任何人报的日期都不算数，包括我们自己。</p>
-
-<h2><span class="no">8</span>需要老板拍板的事</h2>
-<table>
-  <tr><th style="width:180px">要拍的事</th><th>为什么卡在您这</th></tr>
-  <tr><td>定数据归属</td><td>每个系统只能有一个“谁说了算”，这件事只有业务域负责人能拍。归属不定，集成必返工。</td></tr>
-  <tr><td>选试点链路</td><td>从高频痛点切，不从最好做的切。选哪段，取决于您觉得哪里最疼。</td></tr>
-  <tr><td>开数据权限</td><td>只读账号和接口开通要 IT 与各系统厂商配合。老板出面几天能办成的事，基层推要几周。</td></tr>
-  <tr><td>接受人签字的节奏</td><td>这套系统的核心设计是把决定留给人。如果目标是无人审批，方向就不对，不必开始。</td></tr>
-  <tr><td>指定业务负责人</td><td>试点要有能拍板、能调人的业务负责人。只挂给 IT，业务不参与，试点落不了地。</td></tr>
-</table>
-
-<h2><span class="no">9</span>常见问题</h2>
-<div class="qa"><div class="q">「是不是要把 ERP / MES 换掉？」</div>不换。现有系统继续当各自数据的权威源，平台架在上面做协同。哪天真要换某个系统，那是独立的 IT 决策，与这件事无关。</div>
-<div class="qa"><div class="q">「接入要动我们现有的系统吗？」</div>不动系统本身，先要只读账号或查询接口。平台侧做字段与编码映射、角色和数据范围配置。具体工作量要盘完数据才清楚。</div>
-<div class="qa"><div class="q">「AI 说的数能信吗？错了谁负责？」</div>系统算的数，比如良率、Cpk、可承诺量，由代码计算，不经过大模型。大模型只负责理解和汇总。每个数字都能点开看出处；算不出来源的，系统明说“没有这个数据”。最终决定由签字人负责，这套设计本来就是为人留的权。</div>
-<div class="qa"><div class="q">「多久能看到效果？投入多大？」</div>先用贵司自己的基线做对比。基线是多少、试点选哪段、效果怎么算，要盘完数据才能定。现在给日期和金额都不负责。</div>
-<div class="qa"><div class="q">「现在能上线吗？有没有客户案例？」</div>现在不能上线。这是可本地跑通的演示平台，没有生产上线案例。本文不编客户故事，也不写行业对标数字。能不能进入试点，看完演示和摸底再判断。</div>
-<div class="qa"><div class="q">「有没有公开的演示网址？」</div>没有。演示需要在本机或内网启动，使用合成数据。</div>
-
-<div class="footer">
-  <p>制造生态链 · 产品价值速览（高管版） v1.2 · 2026-12-05 · 配套材料：《产品技术文档》 · 本版删除了无法核对的行业对标数字、客户案例与上线时间，补充了当前平台状态与边界说明。</p>
+<p class="muted note">接单可用量差额和采购缺料量分别用于判断接单与到料风险，各有自己的计算口径。</p>
+</section>
+<section id="notifications">
+<h2>预警可以主动找到负责人</h2>
+<p>接通企业数据和消息渠道后，可按事件紧急程度选提醒方式。紧急事项发给当班人，日常进度汇总成邮件，处理记录都回到同一张单。</p>
+<div class="grid">
+<article class="card"><h3>紧急事项发群通知</h3><p>发现停线、关键料可能断供或出货有风险时，可让企业微信、钉钉或飞书的群机器人发送提醒。消息写明哪条线或哪张单受影响、谁要处理、什么时候前要回复，并附查看入口。</p></article>
+<article class="card"><h3>固定时间自动发邮件</h3><p>可按班次、每天或每周发送缺料、订单延期、客诉进度简报，送到指定邮箱。跨班组交接时，可把待处理事项、责任人和到期日汇总在一封邮件里。</p></article>
+<article class="card"><h3>快到期和超时分别提醒</h3><p>快到期时先提醒经办人，超过时限仍未反馈再通知主管。同一问题多次出现可合并到原任务，只有数量、交期或风险有变化时再提醒。</p></article>
 </div>
+<p class="note"><strong>已有基础。</strong> 平台已有站内预警与现场看板推送，代码中已有企业微信消息对接和飞书会议室对接。自动邮件、钉钉通知、飞书生产预警和跨渠道办单属于可扩展方向。</p>
+</section>
+<section id="mobile-actions">
+<h2>人在外面，也能接单、反馈和确认</h2>
+<p>以下是缺料场景接入手机端后可实现的一次处理过程。</p>
+<ol class="flow" role="list">
+<li class="card"><h3>计划接到风险提醒</h3><p>系统发现一批料的承诺到料日晚于需料日，列出影响的工单、缺口数量和截止时间，并把任务发给负责采购的人。</p></li>
+<li class="card"><h3>采购用手机回填进度</h3><p>采购确认已接收，回填供应商新的承诺到料日和分批到货计划。计划在原任务里看到更新，可据此调整排程建议。</p></li>
+<li class="card"><h3>负责人确认，系统留记录</h3><p>有权人员可在手机上打开单据，会签或驳回。经确认的处理结果回到工作台，也可通知相关岗位；对客改期仍由有权人员确认后发出。</p></li>
+</ol>
+</section>
+<section id="custom">
+<h2>以后能按工厂定制什么</h2>
+<ul>
+<li><strong>数据。</strong> 接入企业已有的订单、库存、采购、生产和检验记录，按本厂料号、批次和单号对齐。</li>
+<li><strong>规则。</strong> 按工厂约定调整可用量、缺料预警、试产通过条件和延期升级规则。</li>
+<li><strong>分工。</strong> 按组织设置谁能看、谁跟进、谁确认，以及哪些处理结果要通知哪些人。</li>
+<li><strong>输出。</strong> 调整看板、内部简报、客户回复模板和对外可公开的字段。</li>
+</ul>
+</section>
+<section id="growth">
+<h2>还可以拓展哪些业务</h2>
+<div class="grid">
+<article class="card"><h3>设备与维修</h3><p>接入设备告警和维修记录。发生停机时派维修单，交接时能查故障现象、已尝试的措施、等待的备件和预计修复时间。</p></article>
+<article class="card"><h3>质量隔离与供应商整改</h3><p>来料异常时提醒仓库和质量员，先查同批物料在哪里、哪些工单已领用。再跟踪隔离、复检、供应商回复和整改期限。</p></article>
+<article class="card"><h3>客户交付和经营汇总</h3><p>按客户关注的订单生成进度简报。内部管理人员可按工厂、产线或班次看延期、停线和客诉，点开查看尚未处理的事项。</p></article>
+<article class="card"><h3>供应商协作</h3><p>让供应商在授权范围内确认交期、提交分批到货计划或上传质检资料，采购可在一处对照原承诺与最新反馈。</p></article>
+<article class="card"><h3>换料和版本切换</h3><p>变更确认后，可按切换日期追踪旧料消耗、在制工单是否要重做，以及哪些未发订单需要同步更新。</p></article>
+<article class="card"><h3>跨厂协调</h3><p>一家工厂出现缺料时，可查看其他工厂是否有可调库存，提起调拨申请并跟踪收货，减少临时打电话找料。</p></article>
+</div>
+</section>
+<section id="measure">
+<h2>怎么判断有没有带来价值</h2>
+<ul>
+<li><strong>发现更早。</strong> 对比从异常发生到第一条预警发出的用时，以及生产需料前发现了多少缺口。</li>
+<li><strong>响应更快。</strong> 分别记录从发出提醒到责任人接单的时间、从接单到给出处理方案的时间。</li>
+<li><strong>少重复查资料。</strong> 用同类订单或客诉记录对比找齐资料的用时、补问次数和手工整理报表的工时。</li>
+<li><strong>进度能回查。</strong> 核对超时未处理事项、重复提醒数量，以及已结案事项能否查到依据和确认人。</li>
+</ul>
+<p class="note">可以先挑一类高频问题，例如到料延期。用历史订单记下当前处理用时，再在试用中按相同口径记录，作为要不要扩到更多工厂和场景的依据。</p>
+</section>
+</main>
+<footer class="footer">智造协同平台 · 演示版产品资料</footer>
 </div>
 </body>
 </html>
