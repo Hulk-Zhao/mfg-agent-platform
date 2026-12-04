@@ -68,6 +68,7 @@ Thumbs.db
 .playwright-cli/
 .trae/
 docs/screenshots/
+docs/images/
 .workbuddy/
 
 # ---- Local tunnels & share packages (binaries/zips, never publish) ----

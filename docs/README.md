@@ -1,14 +1,14 @@
 # 文档索引
 
+本目录只发布对使用、部署和维护有长期价值的正式文档；PRD、调研、评审摘要、实施留底、UX 过程稿和测试截图不随仓库发布。
+
 | 文档 | 内容 |
 |---|---|
-| [ARCHITECTURE-V2.md](ARCHITECTURE-V2.md) | 总架构：接入契约（IM / DataSource / VectorStore）、两级路由、YAML 场景 DAG → LangGraph 子图、共享上下文、Text2SQL 服务链、工作流引擎、治理层 |
-| [V2-接口文档.md](V2-接口文档.md) | API 文档：统一查询入口、SSE 事件流、HITL 回写、数据源就绪度、错误码 |
-| [V2-HITL-角色协作设计.md](V2-HITL-角色协作设计.md) | HITL 人工在环设计：岗位视角的处置动作、会签与留痕 |
-| [case-assistant-demo-readme.md](case-assistant-demo-readme.md) | 制造案例检索（本地增强 Agentic RAG）交付说明 |
-| [case-assistant-ontology-vector-auth-architecture.md](case-assistant-ontology-vector-auth-architecture.md) | 案例域本体 / 向量授权架构 |
-| [adr/ADR-001-企业问答助手检索架构.md](adr/ADR-001-企业问答助手检索架构.md) | 企业制度问答三层检索架构决策 |
-| [edrag-optimization/](edrag-optimization/) | 制度问答 / 意图路由 / FAQ 边界优化设计 |
-| [images/](images/) | 门户截图（README 引用） |
-
-> 其余设计过程稿（PRD、增量设计、竞品调研、UX 方案等）仅存于本地工作目录，不随仓库发布。
+| [ARCHITECTURE-V2.md](ARCHITECTURE-V2.md) | 总体架构：接入契约、路由与场景编排、共享上下文、Text2SQL、工作流与治理层 |
+| [V2-接口文档.md](V2-接口文档.md) | API：统一查询、SSE 事件流、HITL 回写、数据源状态与错误码 |
+| [V2-HITL-角色协作设计.md](V2-HITL-角色协作设计.md) | 人工在环：岗位处置动作、会签与留痕 |
+| [HITL闸门映射表.md](HITL闸门映射表.md) | 人工闸门、治理槽位与角色矩阵的人读投影 |
+| [case-assistant-ontology-vector-auth-architecture.md](case-assistant-ontology-vector-auth-architecture.md) | 案例域本体、向量检索与前置授权架构 |
+| [spc-dashboard-upgrade-design.md](spc-dashboard-upgrade-design.md) | SPC 看板数据口径、筛选、下钻与验收契约 |
+| [产品技术文档-mfg-agent-platform-v1.0.html](产品技术文档-mfg-agent-platform-v1.0.html) | 产品技术说明（自包含 HTML） |
+| [制造生态链-产品价值速览-v1.0.html](制造生态链-产品价值速览-v1.0.html) | 制造生态链产品价值说明（高管版） |

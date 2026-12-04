@@ -7,13 +7,6 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![tests](https://img.shields.io/badge/tests-1896%20offline-brightgreen)
 
-<p float="left">
-  <img src="docs/images/screen-dashboard.png" width="24.5%" />
-  <img src="docs/images/screen-chat.png" width="24.5%" />
-  <img src="docs/images/screen-hitl.png" width="24.5%" />
-  <img src="docs/images/screen-spc.png" width="24.5%" />
-</p>
-
 **解决的问题**：制造企业的异常响应卡在三处——进度散落在各部门系统与微信群里，跨部门同步以天计；取数靠"问人、导 Excel、写 SQL"；停线、缺料、客诉的跨部门取证靠打电话，闭环周期长。平台把"提问 → 路由 → 多域并行取证 → 工单 → 人工会签 → 对客报告"收敛成一条可审计的链路，每一步都有事件流、SQL 溯源和权限校验。
 
 ---
@@ -220,17 +213,7 @@ uv run uvicorn mfg_agents.v2.demo.api:app --port 8004
 
 ## 门户一览
 
-| 制造案例检索（本地增强 Agentic RAG） | 订单履约看板 |
-|---|---|
-| ![制造案例检索](docs/images/screen-cases.png) | ![订单履约看板](docs/images/screen-orders.png) |
-| **制造综合看板** | **预警中心** |
-| ![制造综合看板](docs/images/screen-mfgboard.png) | ![预警中心](docs/images/screen-alerts.png) |
-| **报告中心** | **企业制度问答（RAG 结论带出处）** |
-| ![报告中心](docs/images/screen-reports.png) | ![企业制度问答](docs/images/screen-kbqa.png) |
-| **OA 协同（会议室 / 订餐 · 高影响先人工确认）** | **数据速查（库存只读 · 岗位约束）** |
-| ![OA 协同](docs/images/screen-oa.png) | ![数据速查](docs/images/screen-data.png) |
-| **登录选岗（31 岗位 5 组）** | **帮助中心（架构与职责说明）** |
-| ![登录选岗](docs/images/screen-login.png) | ![帮助中心](docs/images/screen-help.png) |
+基础门户覆盖订单履约、制造与品质、SPC、预警、协同问数、制度问答、案例检索、数据速查、OA 协同、审批、报告与帮助中心；生态链场景屏按同一条订单主线组织演示。
 
 ## LLM 接入
 
@@ -273,7 +256,7 @@ mfg-agent-platform/
 ├── deploy/                       # Milvus standalone 内嵌 etcd 配置
 ├── tests/                        # 1896 条离线测试（治理 / 红队 / 端到端 / 协议 / 架构守卫 / 数据范围 / 待办可见性 / 案例域 / FAQ 前置层 / 现场看板推送 / 预警中心 / 工段→现场群映射 / 企微应用消息）；tests/demo/ 为生态链演示冒烟与六屏契约
 ├── tools/                        # 数据扩充 / 阈值校准 / 案例评测 / 演示数据生成与隔离自检（demo_gen）
-├── docs/                         # 架构 / 接口 / HITL 设计 / 案例助手 / 优化设计（images/ 为门户截图）
+├── docs/                         # 正式架构 / 接口 / 治理 / 产品说明（不含过程稿与测试截图）
 └── scripts/                      # Windows 一键启动脚本（本地 / Docker / 公网隧道 / 健康看门狗）
 ```
 
@@ -342,10 +325,9 @@ mfg-agent-platform/
 - [docs/ARCHITECTURE-V2.md](docs/ARCHITECTURE-V2.md) — 总架构（契约层 / 编排内核 / 治理层设计详述）
 - [docs/V2-接口文档.md](docs/V2-接口文档.md) — API 文档（统一入口 / SSE / HITL 回写 / 错误码）
 - [docs/V2-HITL-角色协作设计.md](docs/V2-HITL-角色协作设计.md) — 人工在环与会签设计
-- [docs/case-assistant-demo-readme.md](docs/case-assistant-demo-readme.md) — 制造案例检索（本地增强 Agentic RAG）交付说明
+- [docs/HITL闸门映射表.md](docs/HITL闸门映射表.md) — 人工闸门、治理槽位与角色矩阵
 - [docs/case-assistant-ontology-vector-auth-architecture.md](docs/case-assistant-ontology-vector-auth-architecture.md) — 案例域本体 / 向量授权架构
-- [docs/adr/ADR-001-企业问答助手检索架构.md](docs/adr/ADR-001-企业问答助手检索架构.md) — 企业制度问答三层检索架构决策
-- [docs/edrag-optimization/](docs/edrag-optimization/) — 制度问答 / 意图路由 / FAQ 边界优化设计（DESIGN / DELIVERY / TASK）
+- [docs/spc-dashboard-upgrade-design.md](docs/spc-dashboard-upgrade-design.md) — SPC 看板数据口径与验收契约
 - [docs/产品技术文档-mfg-agent-platform-v1.0.html](docs/产品技术文档-mfg-agent-platform-v1.0.html) — 产品技术文档（自包含 HTML）
 - [docs/制造生态链-产品价值速览-v1.0.html](docs/制造生态链-产品价值速览-v1.0.html) — 制造生态链产品价值速览（高管版）
 
